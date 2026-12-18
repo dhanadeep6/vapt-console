@@ -60,7 +60,7 @@ test('local login protects assets, metrics, admin and audit routes',async t=>{
   const session=await login('LongExample!678');
   assert.equal(session.status,200);
   const headers={cookie:session.headers.get('set-cookie').split(';')[0],Origin:base};
-  for(const p of ['/dashboard','/api/admin/security-audit','/api/admin/readiness','/api/assets','/api/admin/users']){
+  for(const p of ['/dashboard','/api/reports/workload?board=main','/api/reports/workload?download=1','/api/admin/security-audit','/api/admin/readiness','/api/assets','/api/admin/users']){
     const r=await fetch(base+p,{headers,redirect:'manual'});
     assert.equal(r.status,200,p+' '+(await r.text()).slice(0,100));
   }

@@ -407,6 +407,12 @@ route('POST', '/api/schedules', async (req) => { const b = await body(req); sche
 route('DELETE', '/api/schedules/:id', (req, res, { id }) => { schedules.remove(id); audit('schedule.delete', id); return { ok: true }; });
 
 // ---------- reports ----------
+route('GET','/api/reports/workload', (req,res,p,url)=>{
+  const details=url.searchParams.get('download')==='1';
+  const data=require('./workload').workload(boardIds(req,url),details);
+  if (details) res.setHeader('Content-Disposition','attachment; filename="remediation.json"');
+  return data;
+});
 route('GET', '/api/reports/findings.csv', (req, res, p, url) => {
   res.setHeader('Content-Disposition', 'attachment; filename="vulnerability-findings.csv"');
   return { raw: reports.csv(url.searchParams.get('asset') || undefined, seen(req)), type: 'text/csv; charset=utf-8' }; // VC_V53_SCOPE

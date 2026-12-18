@@ -18,5 +18,10 @@ test('assigned work, accepted risk and reopening on expiry',t=>{
   store.saveReview({...review,note:'temporary',expiresOn:'2099-01-01'});
   assert.equal(store.latestFindings({review:'Accepted risk'}).total,1);
   d.exec("UPDATE reviews SET expires_on='2001-01-01'");
+  const {workload}=require('../app/lib/workload');
+  d.exec("UPDATE reviews SET due_date='2001-01-01'");
+  assert.equal(workload([]).total,0);
+  assert.deepEqual({...workload(['a'])},{total:1,overdue:1,assigned:1,reopened:1});
+  assert.equal(workload(null,true)[0].owner,'team');
   assert.equal(store.latestFindings({review:'Reopened'}).items[0].review.status,'Reopened');
 });

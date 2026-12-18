@@ -15,3 +15,7 @@ Preserve duplicate evidence, validate CVSS metrics, and explain priority decisio
 ## 0.5.0
 
 Assign findings, track due dates and reopen expired exceptions in the latest findings view.
+
+## 0.6.0
+
+Dashboard workload counts and board-scoped JSON export for the latest successful scans.

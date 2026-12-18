@@ -97,10 +97,20 @@ async function pageDashboard() {
       ${card('Data & jobs', `<dl class="kv"><dt>Vulnerability data</dt><dd>${feed}</dd><dt>Privacy mode</dt><dd>${d.privacyMode === 'airgapped' ? 'Air-gapped (bundle import only)' : 'Online feeds (downloads public data only)'}</dd><dt>Automatic re-check</dt><dd>After every data update, all assets are re-checked against the new data</dd><dt>Inventory older than 7 days</dt><dd>${t.oldInventory} <span class="small muted">(run a full scan to refresh what is installed)</span></dd><dt>Last scan failed</dt><dd>${t.failedLastScan}</dd></dl>
         <h3>Recent jobs</h3>${table(['Started', 'Trigger', 'Status', 'Progress'], d.recentJobs.map((j) => [`<a href="/scans/${e(j.id)}">${e(fmtDate(j.started_at))}</a>`, e(j.trigger), statusTag(j.status), `${j.done}/${j.total}`]), 'No scans yet.')}`)}
     </div>
+    <section id="workload" class="card" data-feature="reports" hidden></section>
     ${card('Assets', table(['Asset', 'OS', 'Last scan', 'Status', 'Critical', 'High', 'Exploited', 'Low conf.', 'Config fails'], d.assets.map((a) => [
       `<a href="/assets/${e(a.id)}">${e(a.name)}</a><div class="small muted">${e(a.host)}</div>`, e(a.os), e(ago(a.lastAt)), statusTag(a.lastStatus) + (a.lastError ? `<div class="small muted">${e(a.lastError.slice(0, 120))}</div>` : ''),
       a.summary ? `<b style="color:var(--crit)">${a.summary.Critical}</b>` : '—', a.summary?.High ?? '—', a.summary ? (a.summary.exploited ? `<span class="tag kev">${a.summary.exploited}</span>` : 0) : '—',
       a.summary?.confidence?.Low ?? '—', a.summary?.configFail ?? '—']), 'No assets yet. Add your servers on the Assets page.'))}`;
+  const workload = $('#workload');
+  const reportUrl = '/api/reports/workload?board=' + encodeURIComponent(d.board || 'main');
+  api(reportUrl).then(stats => {
+    workload.innerHTML = '<div class="row between"><h2>Remediation workload</h2><a class="btn" href="'+e(reportUrl)+'&amp;download=1">Download JSON</a></div>' +
+      '<p class="small muted">Latest successful scan per asset · Deadlines use UTC</p><div class="kpis">' +
+      kpi('Findings',stats.total) + kpi('Assigned',stats.assigned) +
+      kpi('Overdue',stats.overdue,stats.overdue?'crit':'') + kpi('Reopened',stats.reopened) + '</div>';
+    workload.hidden=false;
+  }).catch(()=>{ workload.textContent='Workload report unavailable'; workload.hidden=false; });
   $('#scan-all').addEventListener('click', busy($('#scan-all'), async () => {
     if (!confirm('Scan ALL assets now?')) return;
     const r = await api('/api/scans', { method: 'POST', body: { all: true } });

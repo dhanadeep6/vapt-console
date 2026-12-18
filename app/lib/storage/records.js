@@ -37,6 +37,7 @@ function attach(db, remote) {
     if (!tables.includes(entity)) throw Error('Unknown table in console data');
     const row = JSON.parse(payload, (_,v)=>typeof v?.$blob === 'string' ? Buffer.from(v.$blob,'base64') : v);
     const cols = Object.keys(row);
+    if (!Number.isSafeInteger(Number(id))) throw Error('Invalid record id');
     if (!cols.every(c=>/^\w+$/.test(c))) throw Error('Invalid column');
     db.prepare('INSERT INTO '+entity+'(rowid,'+cols.join(',')+') VALUES(?'+',?'.repeat(cols.length)+')').run(Number(id),...Object.values(row));
   }
@@ -82,6 +83,7 @@ function attach(db, remote) {
       return stmt;
     },
     exec(sql) {
+      sql = sql.trim();
       if (/^COMMIT\b/i.test(sql)) flush();
       if (/^(BEGIN|COMMIT|ROLLBACK|PRAGMA)\b/i.test(sql)) return db.exec(sql);
       return write(()=>db.exec(sql));

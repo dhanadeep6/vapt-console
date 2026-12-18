@@ -110,7 +110,7 @@
           <td>${x.status === 'done' ? tag('PASS').replace('OK', 'done') : x.status === 'running' ? '<span class="v54-tag v54-INFO">running</span>' : `<span class="v54-tag v54-FAIL">${esc(x.status)}</span>`}</td>
           <td>${x.summary ? `<span class="v54-tag v54-${x.summary.FAIL ? 'FAIL' : 'PASS'}">${x.summary.FAIL}</span>` : ''}</td><td>${x.summary ? `<span class="v54-tag v54-${x.summary.WARN ? 'WARN' : 'PASS'}">${x.summary.WARN}</span>` : ''}</td><td>${x.summary ? x.summary.PASS : ''}</td>
           <td><button type="button" class="link" data-v54-open="${esc(x.id)}">Open</button></td></tr>`).join('')}</tbody></table></div>`
-      : '<p class="muted small">No audits yet. Click <b>Run audit</b>.</p>';
+      : '<p class="muted small">No completed audits yet. Run an audit to establish a baseline.</p>';
   }
   function drawSettings(sec) {
     const s = state.settings;
@@ -155,7 +155,7 @@
       b.disabled = true;
       const rows = await browserCheck();
       const n = (l) => rows.filter((r) => r.level === l).length;
-      $('.v54-browser', sec).innerHTML = `<div class="v54-kpis">${kpis({ FAIL: n('FAIL'), WARN: n('WARN'), PASS: n('PASS'), INFO: n('INFO') })}</div>
+      $('.v54-browser', sec).innerHTML = `<div class="v54-kpis" aria-live="polite">${kpis({ FAIL: n('FAIL'), WARN: n('WARN'), PASS: n('PASS'), INFO: n('INFO') })}</div>
         <div class="tbl" data-no-enhance><table><thead><tr><th>Level</th><th>Check</th><th>Result and how to fix</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${tag(r.level)}</td><td>${esc(r.check)}</td><td>${esc(r.result)}${r.fix ? `<div class="v54-fix"><b>Fix:</b> ${esc(r.fix)}</div>` : ''}</td></tr>`).join('')}</tbody></table></div>
         <p class="muted small">Checked this browser only. After <b>Sign out</b>, press Back: the pages must not show data again; if they do, the API answers are cached.</p>`;
       b.disabled = false;
@@ -167,18 +167,18 @@
     try { me = await window.__vcMe; } catch { me = null; }
     if (!me || me.role !== 'admin') return;
     const mount = () => {
-      const anchor = document.getElementById('v53-card') || document.getElementById('adm-feat');
+      const anchor = document.getElementById('audit-slot');
       if (!anchor || document.getElementById('v54-audit')) return;
       const sec = document.createElement('section');
       sec.className = 'card v54-card'; sec.id = 'v54-audit';
-      sec.innerHTML = `<div class="row between"><h2>Security audit - data exposure</h2><div class="row"><button type="button" data-v54-refresh>Refresh</button><button type="button" class="primary" data-v54-run>Run audit</button></div></div>
-        <p class="small muted">Read-only check of this console server: which ports are open to the network, what can be read <b>without signing in</b> (API data, .env, database, logs, path tricks like ..%2f), who can read or change secret files and old .env / database copies, passwords written in logs and scripts, network shares, sign-in / SQL / e-mail encryption and the security headers the browser gets. Every problem comes with the fix. Nothing is changed and no secret value is stored in the report.</p>
-        <details class="v54-set"><summary>Options (IIS frontend, backup folder, extra ports)</summary>
+      sec.innerHTML = `<div class="row between"><h2>Security audit</h2><div class="row"><button type="button" data-v54-refresh>Refresh</button><button type="button" class="primary" data-v54-run>Run audit</button></div></div>
+        <p class="small muted">Review access controls, file permissions and configuration on this host. Check the options before running. Reports may contain sensitive system details.</p>
+        <details class="v54-set"><summary>Audit scope and options</summary>
           <form class="v54-settings" novalidate>
             <label class="f">IIS frontend address (optional)<input name="frontendUrl" placeholder="https://console.example.org" maxlength="200" autocomplete="off"></label>
             <label class="f">IIS frontend folder (optional)<input name="frontendPath" placeholder="\\\\SERVER01\\D$\\sites\\vapt" maxlength="250" autocomplete="off"></label>
-            <label class="f">Backup / migration folder<input name="migration" placeholder="D:\\VAPT-migration" maxlength="250" autocomplete="off"></label>
-            <label class="f">Extra ports to test (optional)<input name="ports" placeholder="8790, 8795" maxlength="120" autocomplete="off"></label>
+            <label class="f">Backup folder (optional)<input name="migration" placeholder="C:\\Backups" maxlength="250" autocomplete="off"></label>
+            <label class="f">Extra ports to test (optional)<input name="ports" placeholder="" maxlength="120" autocomplete="off"></label>
             <div class="v54-end"><button type="submit" class="primary">Save options</button></div>
           </form></details>
         <div class="v54-run" hidden>
@@ -193,10 +193,10 @@
           <details><summary class="small">Run log</summary><div class="log v54-log"></div></details>
         </div>
         <h3>History</h3><div class="v54-history"><p class="muted small">Loading&hellip;</p></div>
-        <h3>This browser - cache, storage and cookies</h3>
-        <p class="small muted">Checks what this browser keeps from the console: tokens in local / session storage, cookies readable by scripts, offline caches, whether API answers (host names, findings) may be written to the disk cache, tokens in addresses.</p>
-        <button type="button" data-v54-browser>Check this browser</button><div class="v54-browser"></div>`;
-      anchor.after(sec);
+        <h3>Browser privacy</h3>
+        <p class="small muted">Review session storage, cookies and caching for this browser.</p>
+        <button type="button" data-v54-browser>Check this browser</button><div class="v54-browser" aria-live="polite"></div>`;
+      anchor.replaceChildren(sec);
       sec.addEventListener('click', (ev) => onClick(ev, sec));
       $('.v54-area', sec).addEventListener('change', (e) => { filter.area = e.target.value; drawFindings(sec); });
       $('.v54-q', sec).addEventListener('input', (e) => { filter.q = e.target.value.trim(); drawFindings(sec); });

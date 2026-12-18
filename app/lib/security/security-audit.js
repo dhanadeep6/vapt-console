@@ -37,8 +37,8 @@ let live = null; // the running run (one at a time)
 
 const fail = (status, msg) => Object.assign(new Error(msg), { status });
 function readSettings() {
-  try { const j = JSON.parse(fs.readFileSync(SETTINGS, 'utf8')); return { frontendUrl: j.frontendUrl || '', frontendPath: j.frontendPath || '', migration: j.migration || 'D:\\VAPT-migration', ports: Array.isArray(j.ports) ? j.ports : [] }; }
-  catch { return { frontendUrl: '', frontendPath: '', migration: 'D:\\VAPT-migration', ports: [] }; }
+  try { const j = JSON.parse(fs.readFileSync(SETTINGS, 'utf8')); return { frontendUrl: j.frontendUrl || '', frontendPath: j.frontendPath || '', migration: j.migration || '', ports: Array.isArray(j.ports) ? j.ports : [] }; }
+  catch { return { frontendUrl: '', frontendPath: '', migration: '', ports: [] }; }
 }
 function saveSettings(b = {}, by = '') {
   const s = {
@@ -49,7 +49,7 @@ function saveSettings(b = {}, by = '') {
   };
   if (s.frontendUrl && !URL_RE.test(s.frontendUrl)) throw fail(400, 'Frontend address must look like https://server/vapt');
   if (s.frontendPath && !UNC_RE.test(s.frontendPath)) throw fail(400, 'Frontend folder must be a share path like \\\\server\\D$\\sites\\vapt');
-  if (s.migration && !WIN_RE.test(s.migration)) throw fail(400, 'Backup folder must be a local path like D:\\VAPT-migration');
+  if (s.migration && !WIN_RE.test(s.migration)) throw fail(400, 'Backup folder must be a local path like C:\\Backups');
   if (s.ports.some((p) => !Number.isInteger(p) || p < 1 || p > 65535) || s.ports.length > 20) throw fail(400, 'Ports: up to 20 numbers between 1 and 65535');
   fs.mkdirSync(DIR, { recursive: true });
   fs.writeFileSync(SETTINGS, JSON.stringify({ ...s, updatedAt: new Date().toISOString(), updatedBy: by }, null, 1));

@@ -24,7 +24,7 @@ const { spawnSync } = require('node:child_process');
 const argv = process.argv.slice(2);
 const opt = (k) => { const a = argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : ''; };
 const ROOT = path.resolve(argv.find((a) => !a.startsWith('--')) || 'D:\\Applications\\VC-Vulnerability-Console-v3');
-const MIGRATION = opt('migration') || 'D:\\VAPT-migration';
+const MIGRATION = opt('migration') || '';
 const FRONT_URL = opt('frontend-url').replace(/\/+$/, '');
 const FRONT_PATH = opt('frontend-path');
 const EXTRA_PORTS = opt('ports').split(',').map((x) => Number(x.trim())).filter((n) => n > 0 && n < 65536);
@@ -358,7 +358,7 @@ function systemSection() {
   const shares = ps("Get-SmbShare | Where-Object { -not $_.Special } | ForEach-Object { $s=$_; [pscustomobject]@{ Name=$s.Name; Path=$s.Path; Access=((Get-SmbShareAccess -Name $s.Name | ForEach-Object { \"$($_.AccountName)=$($_.AccessRight)\" }) -join '; ') } }");
   if (shares) {
     const low = (s) => String(s || '').toLowerCase().replace(/\\+$/, '');
-    const hit = shares.filter((s) => s.Path && [ROOT, MIGRATION, DATA].some((d) => low(d).startsWith(low(s.Path)) || low(s.Path).startsWith(low(d))));
+    const hit = shares.filter((s) => s.Path && [ROOT, MIGRATION, DATA].filter(Boolean).some((d) => low(d).startsWith(low(s.Path)) || low(s.Path).startsWith(low(d))));
     for (const s of hit) add(/Everyone|Users|Authenticated/i.test(s.Access) ? 'FAIL' : 'WARN', 'Shares', `Folder shared on the network: \\\\${os.hostname()}\\${s.Name} -> ${s.Path}`, s.Access, 'Remove the share (Remove-SmbShare) or limit it to administrators. The console folder holds .env and the scan database.');
     if (!hit.length) add('PASS', 'Shares', 'No network share (other than admin shares like D$) exposes the console, data or backup folders', shares.map((s) => `${s.Name}=${s.Path}`).join(', '));
   }

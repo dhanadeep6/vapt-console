@@ -1,1 +1,1 @@
-window.__VC_CONFIG = {site:'backend', fastView:{}, login:{page:'/login',allowGuest:false}};
+window.__VC_CONFIG = {site:'backend', login:{page:'/login',allowGuest:false}};

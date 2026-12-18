@@ -63,7 +63,7 @@
   const stTag = (k) => `<span class="tag ${TAG[k] || ''}">${label(k)}</span>`;
   function setTitle(t, crumb, actions = '') { $('#title').textContent = t; $('#crumb').textContent = crumb; $('#top-actions').innerHTML = actions; document.title = `${t} | VAPT Console`; }
   const content = () => $('#content');
-  const engineMsg = (e) => `<div class="banner ${e.engineDown ? 'warn' : 'err'}">${esc(e.message)}</div>`;
+  const engineMsg = (e) => /Deep scan is disabled/i.test(e.message) ? '<div class="banner"><b>Deep scan is disabled</b><p>The optional local engine is unavailable. Standard inventory scans remain available from Assets.</p><a class="btn" href="/assets">Open assets</a></div>' : `<div class="banner ${e.engineDown ? 'warn' : 'err'}">${esc(e.message)}</div>`;
 
   let assetsP = null;
   const consoleAssets = () => (assetsP || (assetsP = api('/api/assets').then((l) => l.map((a) => ({ id: a.id, name: a.name, host: a.host, os: a.os }))).catch(() => [])));

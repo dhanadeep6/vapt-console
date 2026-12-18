@@ -139,7 +139,7 @@ async function handle(req, res, pathname, url, { auth, store, send }) {
     res.end(r.body);
   } catch (e) {
     const down = ['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EHOSTUNREACH'].includes(e.code);
-    if (!res.headersSent) send(res, e.status || (down ? 503 : 502), { error: down ? 'The deep-scan engine (v50) is not running. Start START-v50.cmd on the server.' : e.message, engineDown: down });
+    if (!res.headersSent) send(res, e.status || (down ? 503 : 502), { error: down ? 'The optional local deep-scan service is unavailable. Check the service and its configured address.' : e.message, engineDown: down });
   }
 }
 

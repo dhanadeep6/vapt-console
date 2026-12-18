@@ -70,25 +70,21 @@
     if (!me || me.role !== 'admin') return localLoginPage(content, me);
     title('Administration', 'System', '<button type="button" data-adm-logout>Sign out</button>');
     content.innerHTML = `<div class="adm-hello"><span class="sr-dot sr-admin" aria-hidden="true"></span><span>Signed in as <b>${esc(me.name || me.user)}</b>${me.name && me.name !== me.user ? ` (${esc(me.user)})` : ''} &middot; session ends ${esc(fmt(me.expiresAt))}</span></div>`
-      + card('Console health', '<p id="readiness">Checking storage and feeds…</p><a class="btn" href="/feeds">Manage feeds</a> <a class="btn" href="#v54-audit">Security audit</a>')
-      + card('Feature access for normal users', '<div id="adm-feat"><p class="muted">Loading&hellip;</p></div>')
-      + '<div class="grid g2">'
-      + card('Administrator-only actions', `<ul class="adm-list">
-          <li><b>Delete assets</b> - asset page &rarr; Edit tab &rarr; Danger zone.</li>
-          <li><b>Create, edit and delete report groups</b> - Assets &rarr; Report groups and responsible persons.</li>
-          <li><b>Move assets to another group</b> - Assets &rarr; tick assets &rarr; Change group, or the group box on an asset page.</li>
-          <li><b>Set or change the responsible person</b> - Assets &rarr; Bulk actions, or Change on an asset page.</li>
-          <li><b>Approve full-length scans and resolution requests</b> - Requests &amp; approvals (left menu), or the cards below.</li>
-          <li><b>Daily full-length scan settings</b> - Schedules page.</li>
-        </ul><p class="small muted">The server refuses the actions above unless an administrator is signed in.</p>
-        <p><a class="btn" href="/assets">Open Assets</a> <a class="btn" href="/requests">Requests &amp; approvals</a></p>`)
-      + (card('Administrators', '<div id="adm-users"><p class="muted">Loading&hellip;</p></div>'))
-      + '</div>'
+      + card('Console health', '<div id="readiness" class="health-grid" aria-live="polite">Checking services…</div><nav class="admin-links"><a href="/feeds">Manage feeds</a><a href="#v54-audit">Security audit</a><a href="#adm-users">Accounts</a><a href="#adm-act">Activity</a></nav>')
+      + '<div id="audit-slot"></div>'
+      + card('Local administrators', '<div id="adm-users"><p class="muted">Loading…</p></div>')
+      + '<section class="card"><details><summary>Feature permissions for non-administrators</summary><div id="adm-feat"></div></details></section>'
       + card('Recent administrator and sign-in activity', '<div id="adm-act"><p class="muted">Loading&hellip;</p></div>');
     const panel = document.getElementById('readiness');
     try {
       const info = await api('/api/admin/readiness');
-      panel.textContent = ['Storage • ' + info.storage, 'Feed snapshot • ' + info.feed, 'Deep scan • ' + info.deepScan].join('   |   ');
+      const rows = [
+        ['Record storage', info.storage === 'mssql' ? 'SQL Server' : 'SQLite', 'ready'],
+        ['Vulnerability feeds', info.feed, info.feed.startsWith('Published') ? 'ready' : 'attention'],
+        ['Deep scan', info.deepScan, 'optional']
+      ];
+      panel.innerHTML = rows.map(([label,value,tone]) =>
+        '<div class="health-item ' + tone + '"><span>' + label + '</span><strong>' + esc(value) + '</strong></div>').join('');
     } catch { panel.textContent = 'Status unavailable. Check server logs.'; }
     await Promise.all([features(), users(), activity()]);
   }

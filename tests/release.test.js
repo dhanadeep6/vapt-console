@@ -64,6 +64,19 @@ test('local login protects assets, metrics, admin and audit routes',async t=>{
     const r=await fetch(base+p,{headers,redirect:'manual'});
     assert.equal(r.status,200,p+' '+(await r.text()).slice(0,100));
   }
+  const auditUrl=base+'/api/admin/security-audit';
+  const initial=await (await fetch(auditUrl,{headers})).json();
+  assert.equal(initial.settings.migration,'');
+  assert.deepEqual(initial.runs,[]);
+  const save=body=>fetch(auditUrl+'/settings',{
+    method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)
+  });
+  assert.equal((await save({ports:'invalid'})).status,400);
+  assert.equal((await save({ports:''})).status,200);
+  assert.equal((await (await fetch(auditUrl,{headers})).json()).settings.migration,'');
+  const health=await (await fetch(base+'/api/admin/readiness',{headers})).json();
+  assert.equal(health.storage,'sqlite');
+  assert.equal(health.feed,'Missing or unreadable');
   await fetch(base+'/api/auth/logout',{method:'POST',headers});
   assert.equal((await fetch(base+'/api/assets',{headers})).status,401);
 });
@@ -90,4 +103,11 @@ test('deep scan requires an administrator session', async ()=>{
     auth:{isAdmin:()=>false}, send:(_,status)=>status
   });
   assert.equal(status,403);
+});
+
+test('the console does not embed legacy viewer token links',()=>{
+  for(const name of ['app.js','shell.html','index.html']){
+    const source=fs.readFileSync(path.resolve(__dirname,'../app/web',name),'utf8');
+    assert.doesNotMatch(source,/fast-view-btn|[?&]token=/i);
+  }
 });

@@ -75,6 +75,12 @@ test('local login protects assets, metrics, admin and audit routes',async t=>{
     assert.equal(review.status===403,role!=='analyst');
   }
   assert.throws(()=>auth.removeUser('tester'),/last administrator/);
+  const inventoryUrl=base+'/api/admin/sbom';
+  const upload=body=>fetch(inventoryUrl,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  assert.equal((await upload({spdxVersion:'SPDX-2.3',packages:[{name:'example'}]})).status,200);
+  assert.equal((await upload({})).status,400);
+  assert.equal((await (await fetch(inventoryUrl,{headers})).json()).components[0].name,'example');
+  assert.equal((await fetch(inventoryUrl)).status,401);
   const auditUrl=base+'/api/admin/security-audit';
   const initial=await (await fetch(auditUrl,{headers})).json();
   assert.equal(initial.settings.migration,'');

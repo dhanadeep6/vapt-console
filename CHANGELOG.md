@@ -23,3 +23,7 @@ Dashboard workload counts and board-scoped JSON export for the latest successful
 ## 0.7.0
 
 Guided terminal setup, loopback Docker Compose and non-overwriting SQLite backup and restore.
+
+## 0.8.0
+
+Add admin SBOM inventory import and download, normalization and a scoped OpenAPI description.

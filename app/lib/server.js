@@ -469,6 +469,21 @@ route('POST', '/api/auth/logout', (req, res) => {
   return { ok: true };
 });
 const adminName = (req) => auth.session(req)?.user || 'admin';
+route('GET','/api/admin/sbom',()=>require('./db').readDocument('sbom') || {components:[]});
+route('POST','/api/admin/sbom',async req=>{
+  const input=await body(req);
+  let inventory;
+  try { inventory=require('./sbom').parse(input); }
+  catch(e) { throw new HttpErr(400,e.message); }
+  const {components,...summary}=inventory;
+  summary.count=components.length;
+  summary.importedAt=new Date().toISOString();
+  require('./db').tx(()=>{
+    require('./db').writeDocument('sbom',{...summary,components});
+    audit('admin.sbom',[adminName(req),summary.format,summary.digest,summary.count].join(' '));
+  });
+  return summary;
+});
 route('GET', '/api/admin/features', () => features.state());
 route('PUT', '/api/admin/features', async (req) => {
   const b = await body(req);

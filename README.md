@@ -70,3 +70,7 @@ Open http://127.0.0.1:8090/login. The published port is loopback only. Set VAPT_
 In SQLite mode use `npm run backup -- /private/path/records.sqlite`. Protect these files as secrets. Back up settings and authenticator.key separately. Feed snapshots, exports and logs are outside the record backup. For SQL Server use native database backup tools.
 
 To restore, stop the service and set VC_DATA_DIR to a fresh directory. Run `npm run restore -- /private/path/records.sqlite`, restore the associated settings and authenticator key, then start the service. Restore checks integrity and refuses to replace existing records. Use only trusted backups. For Docker run these commands with a private backup directory mounted into a one-off container.
+
+## Integrations
+
+See the [OpenAPI description](docs/openapi.json) for the session-based integration endpoints. Administrators can import CycloneDX 1.x and SPDX 2.x JSON under Admin. Each successful import replaces the shared component inventory, up to 2 MB and 5,000 components. Download the existing inventory before replacing it. Imports keep names, groups, versions and package URLs. They do not retain original documents, run scans or send data to an external service. The digest identifies the normalized component list in input order.

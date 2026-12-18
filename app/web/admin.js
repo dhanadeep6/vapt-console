@@ -72,9 +72,28 @@
     content.innerHTML = `<div class="adm-hello"><span class="sr-dot sr-admin" aria-hidden="true"></span><span>Signed in as <b>${esc(me.name || me.user)}</b>${me.name && me.name !== me.user ? ` (${esc(me.user)})` : ''} &middot; session ends ${esc(fmt(me.expiresAt))}</span></div>`
       + card('Console health', '<div id="readiness" class="health-grid" aria-live="polite">Checking services…</div><nav class="admin-links"><a href="/feeds">Manage feeds</a><a href="#v54-audit">Security audit</a><a href="#adm-users">Accounts</a><a href="#adm-act">Activity</a></nav>')
       + '<div id="audit-slot"></div>'
+      + card('Software bill of materials', '<p id="sbom-summary" aria-live="polite">Checking inventory…</p><p class="small muted">Import a CycloneDX 1.x or SPDX 2.x JSON inventory. Limit 2 MB and 5,000 components. Importing does not run a vulnerability scan.</p><form id="sbom-form" class="row wrap"><input name="inventory" aria-label="SBOM JSON" type="file" accept=".json" required><button type="submit">Import inventory</button><a href="/api/admin/sbom" download="inventory.json">Download inventory</a></form>')
       + card('Local accounts', '<div id="adm-users"><p class="muted">Loading…</p></div>')
       + '<section class="card"><details><summary>Feature permissions for non-administrators</summary><div id="adm-feat"></div></details></section>'
       + card('Recent administrator and sign-in activity', '<div id="adm-act"><p class="muted">Loading&hellip;</p></div>');
+    const inventory = $('#sbom-summary');
+    const showInventory = data => {
+      inventory.textContent = data.digest ?
+        [data.format, data.count+' components',data.missingVersions+' missing versions',data.duplicates+' duplicates',data.skipped+' skipped',fmt(data.importedAt)].join(' · ') :
+        'No inventory imported.';
+    };
+    api('/api/admin/sbom').then(showInventory).catch(()=>{inventory.textContent='Inventory unavailable';});
+    $('#sbom-form').addEventListener('submit',async ev=>{
+      ev.preventDefault();
+      const file=ev.target.elements.inventory.files[0];
+      if (!file || file.size>2000000) return toast('Choose a JSON file up to 2 MB.');
+      try {
+        const data=JSON.parse(await file.text());
+        if (!confirm('Replace the current SBOM inventory?')) return;
+        showInventory(await api('/api/admin/sbom',{method:'POST',body:data}));
+        ev.target.reset();
+      } catch(e) { toast(e.message); }
+    });
     const panel = document.getElementById('readiness');
     try {
       const info = await api('/api/admin/readiness');

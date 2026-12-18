@@ -1,0 +1,28 @@
+{
+  "_help": [
+    "Regional advisory sources (VAPT update 20). Enrichment only: they add advisory IDs and links to existing findings.",
+    "enabled: switch a source off with false. updateEveryHours: background download interval (online-feeds mode only).",
+    "yearsBack: how many previous years are downloaded on the first run (finished years are not downloaded again).",
+    "Restart the console after editing. Set REGIONAL_FEEDS=off in .env to switch all three off.",
+    "historyValue / historyUnit / enabled are edited in Settings > Vulnerability feeds (VC_REGIONAL_FEEDS_V33). Updated daily together with the feed update."
+  ],
+  "enabled": {
+    "CERT-In": true,
+    "JVN": true,
+    "JPCERT/CC": true
+  },
+  "updateEveryHours": 24,
+  "pauseMs": 1200,
+  "certIn": {
+    "yearsBack": 5,
+    "stopAfterMisses": 6,
+    "maxPerRun": 700
+  },
+  "jvn": {
+    "yearsBack": 5,
+    "maxPagesPerYear": 400
+  },
+  "jpcert": {},
+  "historyValue": 6,
+  "historyUnit": "years"
+}

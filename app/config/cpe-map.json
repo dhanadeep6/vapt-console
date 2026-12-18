@@ -1,0 +1,179 @@
+{
+  "_help": [
+    "NAMING ONLY: installed program name (regex) -> NVD CPE vendor:product name. No versions or vulnerability facts.",
+    "match: regex on the installed program name (last matching rule wins). versionFromName: regex group 1 is the installed version when the name contains it.",
+    "cpeAliases: other NVD names of the same product. branchAware: product ships parallel major lines; ranges of the same major line are preferred.",
+    "More names (CVE List vendor/product, patterns) live in product-identities.json."
+  ],
+  "products": [
+    {
+      "match": "^Google Chrome$",
+      "cpe": "google:chrome"
+    },
+    {
+      "match": "^Microsoft Edge$",
+      "cpe": "microsoft:edge_chromium"
+    },
+    {
+      "match": "^Mozilla Firefox",
+      "cpe": "mozilla:firefox"
+    },
+    {
+      "match": "^Mozilla Firefox.*ESR",
+      "cpe": "mozilla:firefox_esr"
+    },
+    {
+      "match": "^7-Zip",
+      "cpe": "7-zip:7-zip"
+    },
+    {
+      "match": "^Notepad\\+\\+",
+      "cpe": "notepad-plus-plus:notepad\\+\\+"
+    },
+    {
+      "match": "^Node\\.js$",
+      "cpe": "nodejs:node.js",
+      "branchAware": true
+    },
+    {
+      "match": "^Python 3\\.\\d+\\.\\d+",
+      "cpe": "python:python",
+      "versionFromName": "Python (3\\.\\d+\\.\\d+)",
+      "branchAware": true
+    },
+    {
+      "match": "^PuTTY",
+      "cpe": "putty:putty"
+    },
+    {
+      "match": "^WinSCP",
+      "cpe": "winscp:winscp"
+    },
+    {
+      "match": "^WinRAR",
+      "cpe": "rarlab:winrar"
+    },
+    {
+      "match": "^Git( version [\\d.]+)?$",
+      "cpe": "git-scm:git",
+      "branchAware": true
+    },
+    {
+      "match": "^VMware Tools$",
+      "cpe": "vmware:tools"
+    },
+    {
+      "match": "^PostgreSQL \\d+",
+      "cpe": "postgresql:postgresql",
+      "branchAware": true
+    },
+    {
+      "match": "^MySQL Server \\d",
+      "cpe": "oracle:mysql",
+      "branchAware": true
+    },
+    {
+      "match": "^Wireshark",
+      "cpe": "wireshark:wireshark",
+      "branchAware": true
+    },
+    {
+      "match": "^FileZilla(?! Server)",
+      "cpe": "filezilla-project:filezilla_client"
+    },
+    {
+      "match": "^FileZilla Server",
+      "cpe": "filezilla-project:filezilla_server"
+    },
+    {
+      "match": "^VLC media player",
+      "cpe": "videolan:vlc_media_player"
+    },
+    {
+      "match": "^TeamViewer",
+      "cpe": "teamviewer:teamviewer"
+    },
+    {
+      "match": "^AnyDesk",
+      "cpe": "anydesk:anydesk"
+    },
+    {
+      "match": "^Apache Tomcat",
+      "cpe": "apache:tomcat",
+      "branchAware": true
+    },
+    {
+      "match": "^Apache HTTP Server",
+      "cpe": "apache:http_server",
+      "branchAware": true
+    },
+    {
+      "match": "^PHP \\d",
+      "cpe": "php:php",
+      "branchAware": true
+    },
+    {
+      "match": "^Oracle VM VirtualBox",
+      "cpe": "oracle:vm_virtualbox",
+      "branchAware": true
+    },
+    {
+      "match": "^OpenSSL",
+      "cpe": "openssl:openssl",
+      "branchAware": true
+    },
+    {
+      "match": "^Adobe Acrobat Reader",
+      "cpe": "adobe:acrobat_reader_dc"
+    },
+    {
+      "match": "^Zabbix Agent",
+      "cpe": "zabbix:zabbix",
+      "branchAware": true
+    },
+    {
+      "match": "^Grafana",
+      "cpe": "grafana:grafana",
+      "branchAware": true
+    },
+    {
+      "match": "^nginx",
+      "cpe": "f5:nginx",
+      "branchAware": true
+    },
+    {
+      "match": "^Microsoft Visual Studio Code",
+      "cpe": "microsoft:visual_studio_code"
+    },
+    {
+      "match": "^Veeam Backup & Replication",
+      "cpe": "veeam:backup_\\&_replication",
+      "branchAware": true
+    },
+    {
+      "match": "^Docker Desktop(?:$|\\s)",
+      "cpe": "docker:desktop"
+    },
+    {
+      "match": "^PgBouncer(?:$|\\s)",
+      "cpe": "pgbouncer:pgbouncer"
+    },
+    {
+      "match": "^Veeam Agent for Microsoft Windows(?:$|\\s)",
+      "cpe": "veeam:veeam_agent_for_windows",
+      "branchAware": true
+    },
+    {
+      "match": "^Microsoft ODBC Driver (17|18) for SQL Server$",
+      "cpe": "microsoft:odbc_driver_for_sql_server",
+      "branchAware": true
+    },
+    {
+      "match": "^Microsoft Web Deploy 4\\.0$",
+      "cpe": "microsoft:web_deploy_4.0",
+      "cpeAliases": [
+        "microsoft:web_deploy"
+      ]
+    }
+  ]
+}

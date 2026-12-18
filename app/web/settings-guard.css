@@ -1,0 +1,9 @@
+/* VC_SETTINGS_ADMIN_V36: Settings page and menu item for administrators only */
+html:not([data-role="admin"]) a[data-nav="settings"] { display: none !important; }
+html[data-settings-page]:not([data-role="admin"]) #restart,
+html[data-settings-page]:not([data-role="admin"]) #stop { display: none !important; }
+.sg-note { border-left: 4px solid var(--pri); }
+.sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.sg-row > div { flex: 1 1 260px; min-width: 0; }
+.sg-row h2 { margin: 0 0 4px; }
+.sg-row .adm-lock { flex: none; }

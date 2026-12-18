@@ -1,0 +1,25 @@
+/* VC VAPT update 51 - deep scans and security testing (VC_V51_CONSOLE). Uses the theme's variables only. */
+.v51-badge { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--accent, var(--crit)); color: #fff;
+  font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; vertical-align: 1px; }
+.v51-end { align-self: end; }
+.v51-gap { margin-bottom: 10px; }
+.v51-kpis { margin-bottom: 10px; }
+.v51-reqhead { align-items: center; margin-bottom: 10px; }
+.v51-reqhead p { margin: 0; flex: 1 1 360px; }
+.v51-reqhead .ag-seg { display: inline-flex; gap: 4px; }
+.v51-reqhead .ag-seg .btn.on { background: var(--pri); border-color: var(--pri); color: var(--pri-fg); }
+.v51-ev { margin-top: 6px; }
+.v51-ev summary { font-weight: 600; }
+.v51-ev dl.kv { grid-template-columns: minmax(110px, max-content) 1fr; gap: 4px 12px; margin-top: 6px; font-size: 12.5px; }
+.v51-scanform { display: grid; gap: 14px; }
+.v51-modes { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; }
+.v51-modes legend { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+.v51-mode { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); cursor: pointer; background: var(--surface); }
+.v51-mode:hover { border-color: var(--pri); }
+.v51-mode:has(input:checked) { border-color: var(--pri); background: var(--pri-soft); box-shadow: inset 3px 0 0 var(--pri); }
+.v51-mode input { margin-top: 3px; flex: none; }
+.v51-mode > span { display: grid; gap: 3px; }
+.v51-mode.v51-off { opacity: .6; cursor: not-allowed; }
+.v51-warn { color: var(--warn); font-weight: 600; }
+.v51-reason textarea { width: 100%; }
+#v51-asset-tab .card:first-child { margin-top: 0; }

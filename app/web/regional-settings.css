@@ -1,0 +1,10 @@
+/* VC_REGIONAL_FEEDS_V33: Settings > Vulnerability feeds > Regional advisories */
+.rgs { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-sm, 10px); background: var(--surface-2); }
+.rgs-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.rgs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.rgs-box { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm, 10px); background: var(--surface); min-width: 0; }
+.rgs-box label.row { gap: 8px; margin: 3px 0; }
+.rgs-hist { gap: 8px; flex-wrap: nowrap; }
+.rgs-hist input { width: 110px; } .rgs-hist select { width: auto; }
+.rgs-actions { margin-top: 10px; gap: 10px; align-items: center; }
+.rgs-actions .tt-spacer { flex: 1; }

@@ -1,0 +1,6 @@
+/* VC_SETTINGS_ADMIN_V37 */
+.tb-card { max-width: 520px; margin: 0 auto 24px; }
+.tb-card summary { cursor: pointer; }
+.tb-card .banner { margin: 10px 0 0; }
+.tb-row { gap: 8px; margin-top: 10px; flex-wrap: nowrap; }
+.tb-row input { flex: 1; min-width: 0; }

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VAPT Console</title>
+<!-- VC_SHELL_V51: sign-in for everyone, deep scans, security alerts, applications & URLs, executables, requests & approvals -->
+<link rel="stylesheet" href="/static/style.css?v=31">
+<link rel="stylesheet" href="/static/theme.css?v=31">
+<link rel="stylesheet" href="/static/admin.css?v=31">
+<link rel="stylesheet" href="/static/regional.css?v=31"><!-- VC_REGIONAL_VIEW_V31 -->
+<link rel="stylesheet" href="/static/requests.css?v=51"><!-- VC_V51 -->
+<script defer src="/static/vc-config.js?v=42"></script><!-- VC_SPLIT_V42: before admin.js and app.js -->
+<script defer src="/static/admin.js?v=51"></script><!-- first: who is signed in, role and feature access -->
+<script defer src="/static/table-tools.js?v=31"></script>
+<script defer src="/static/reports.js?v=31"></script>
+<script defer src="/static/scan-changes.js?v=52"></script>
+<script defer src="/static/remediation-links.js?v=31"></script>
+<script defer src="/static/coverage-extra.js?v=31"></script>
+<script defer src="/static/asset-findings.js?v=31"></script>
+<script defer src="/static/naming.js?v=31"></script>
+<script defer src="/static/requests.js?v=531"></script><!-- VC_V51: before app.js (its router calls the new pages) -->
+<script defer src="/static/app.js?v=53"></script>
+<link rel="stylesheet" href="/static/asset-groups.css?v=31">
+<script defer src="/static/asset-groups-ui.js?v=31"></script><!-- VC_GROUP_UI_V21 VC_ASSET_SELECT_V29 -->
+<script defer src="/static/history-chart.js?v=53"></script><!-- VC_ADMIN_V30 dashboard activity chart -->
+<link rel="stylesheet" href="/static/regional-settings.css?v=33"><script defer src="/static/regional-settings.js?v=52"></script><!-- VC_REGIONAL_FEEDS_V33 -->
+<link rel="stylesheet" href="/static/day-changes.css?v=34"><script defer src="/static/day-changes.js?v=34"></script><!-- VC_DAY_CHANGES_V34 -->
+<link rel="stylesheet" href="/static/settings-guard.css?v=36"><script defer src="/static/settings-guard.js?v=52"></script><!-- VC_SETTINGS_ADMIN_V36 -->
+<link rel="stylesheet" href="/static/token-box.css?v=37"><script defer src="/static/token-box.js?v=52"></script><!-- VC_SETTINGS_ADMIN_V37 -->
+<link rel="stylesheet" href="/static/version-claims.css?v=42"><script defer src="/static/version-claims.js?v=53b"></script><script defer src="/static/vc-shell.js?v=52"></script><!-- VC_VC_V42 -->
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg?v=52">
+<link rel="stylesheet" href="/static/dashboards.css?v=53"><script defer src="/static/dashboards.js?v=531"></script><!-- VC_V53 -->
+<script defer src="/static/security.js?v=54"></script><!-- VC_V54 -->
+</head>
+<body>
+<aside class="side">
+  <a class="brand" href="/dashboard"><span class="logo">VC</span><span class="brand-sub">Vulnerability Console</span></a>
+  <nav aria-label="Main">
+    <div class="nav-group">Overview</div>
+    <a href="/dashboard" data-nav="dashboard">Dashboard</a>
+    <div class="nav-group">Assess</div>
+    <a href="/assets" data-nav="assets">Assets</a>
+    <a href="/scans" data-nav="scans" data-feature="scanJobs">Scan jobs</a>
+    <a href="/findings" data-nav="findings" data-feature="findings">Findings</a>
+    <a href="/remediation" data-nav="remediation" data-feature="remediation">Remediation plan</a>
+    <a href="/reports" data-nav="reports" data-feature="reports">Reports</a>
+    <div class="nav-group">Security testing</div>
+    <a href="/security-alerts" data-nav="security-alerts" data-feature="securityAlerts">Security alerts</a>
+    <a href="/applications" data-nav="applications" data-feature="applications">Applications &amp; URLs</a>
+    <a href="/executables" data-nav="executables" data-feature="executables">Files &amp; executables</a>
+    <a href="/requests" data-nav="requests">Requests &amp; approvals <span class="v51-badge" hidden>0</span></a>
+    <div class="nav-group">Data &amp; automation</div>
+    <a href="/feeds" data-nav="feeds" data-feature="feeds">Vulnerability feeds</a>
+    <a href="/schedules" data-nav="schedules" data-feature="schedules">Schedules</a>
+    <div class="nav-group">System</div>
+    <a href="/settings" data-nav="settings">Settings</a>
+    <a href="/admin" data-nav="admin">Admin</a>
+    <a href="/help" data-nav="help">Help &amp; privacy</a>
+  </nav>
+  <div class="side-role" id="side-role" aria-live="polite"></div>
+  <div class="side-foot" id="privacy-badge">Local matching only</div>
+</aside>
+<div class="main">
+  <header class="top">
+    <div><div class="crumb" id="crumb">VAPT Console</div><h1 id="title">Loading&hellip;</h1></div>
+    <div class="top-actions" id="top-actions"></div>
+  </header>
+  <div id="banner"></div>
+  <main id="content" tabindex="-1"><p class="muted">Loading&hellip;</p></main>
+  <footer class="foot">Findings are version and configuration matches against public vulnerability data processed on this computer. They are not exploit-validated. Security alerts are evidence for review, not proof of compromise. Zero findings does not prove a server is secure.</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"><div id="dlg-body"></div><div class="dlg-foot"><button type="button" id="dlg-close">Close</button></div></dialog>
+</body>
+</html>

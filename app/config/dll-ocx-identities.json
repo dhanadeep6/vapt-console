@@ -1,0 +1,4 @@
+{
+  "description": "Enable only after verifying exact filename, CompanyName, ProductName and product-version equivalence. Unverified mappings do not create findings.",
+  "identities": []
+}

@@ -1,0 +1,48 @@
+# VAPT Console
+
+VAPT Console matches software inventory against local vulnerability feeds and helps administrators review findings, track changes and export reports. This private preview is intended for systems you own or have permission to assess.
+
+## First run
+
+Use Node.js 24 and npm. Windows is the primary environment for collection and security audit features. Choose storage before creating the first account.
+
+```sh
+npm ci --ignore-scripts
+npm run admin
+npm start
+```
+
+Open [the console](http://127.0.0.1:8090/login). Sign in with the local administrator you created. There is no default password. Open **Feeds** to update or import a verified bundle before reviewing inventory. Check **Administration → Console health** for snapshot age. A recent snapshot does not guarantee that every source was refreshed. Review coverage warnings before interpreting zero findings.
+
+Use **Administration** for additional local administrators. All interactive accounts have administrator privileges. To reset a password with the console stopped, run `npm run admin -- --reset USERNAME`.
+
+## Storage
+
+- Downloaded feeds and regional advisory datasets stay in SQLite under the data directory.
+- With no database settings the application creates `data/app.sqlite` on first use. This includes assets, jobs, findings, reviews, schedules, account hashes and version claims.
+- For experimental SQL Server storage, copy `.env.example` to `.env` and set all four fields. Use an existing dedicated database with a trusted TLS certificate and permission to initialize the schema. The application creates `vapt_console.records` and `vapt_console.state`. Incomplete configuration or connection failure stops startup.
+- SQL Server stores JSON rows with a revision counter. SQLite reconstructs the working tables in memory at startup. Allow memory for the full record set and startup copies. Use one writer only. Stop the service before CLI account changes. Restart after any SQL write failure. This adapter has simulated persistence tests and still needs live SQL Server testing.
+- Switching storage starts a separate dataset. There is no automatic migration. Settings, logs, audit report files and exports remain local. Keep the data directory and database backups private.
+
+## Project layout
+
+| Directory | Responsibility |
+| --- | --- |
+| app/config | Product identities and feed definitions |
+| app/lib/feeds and app/lib/match | Feed processing and local matching |
+| app/lib/storage | Database selection and SQL persistence |
+| app/lib/dashboards | Dashboard visibility and asset selection |
+| app/lib/security | Console security audit and reports |
+| app/lib/scan | Inventory jobs, coverage and matching workers |
+| app/web | Browser interface |
+| tests | Synthetic fixtures and regression tests |
+
+The deep-scan integration is optional and disabled by default. The separate engine is not included. Its existing API names are retained for compatibility. The bridge requires an administrator session, a shared key and a loopback destination. Legacy approval rules are not imported. Approving a version claim does not silently remove matching findings.
+
+## Development
+
+Run `npm test` with loopback permitted. Use synthetic fixtures. Include a regression test when changing storage, matching or access controls. Keep credentials, real inventories, reports and customer identifiers out of commits. See [security guidance](SECURITY.md).
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE). Third-party packages and downloaded datasets retain their respective terms.

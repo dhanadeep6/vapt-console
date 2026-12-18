@@ -1,0 +1,1514 @@
+{
+  "_help": [
+    "NAMING ONLY. Maps an installed program to the names used by the data sources. Never put versions, CVE ids or fixes here.",
+    "match: regex on the installed program name; {1},{2}.. in other fields = its capture groups. The last matching identity wins.",
+    "cpe: exact NVD vendor:product names. cpeRegex: regex over NVD names present in the downloaded data (form a:vendor:product).",
+    "cveList: [{vendors:[...], products:[...], productPattern:'regex on lower-case product name'}] = vendor/product names as published in CVE List records.",
+    "If a name here is wrong or missing, the program shows 'missing advisory data' and the Coverage tab lists candidate names found in the downloaded CVE List (suggestions only).",
+    "facts / derive / probes: optional host facts (e.g. deployment: on-prem | saas) needed when a record limits itself to one deployment type.",
+    "  probes: [{id, type:'registry', path:'HKLM:\\\\...', value:'Name'}] read-only values collected by a full scan; derive: [{fact, probe, pattern, value}].",
+    "osEntries: \"ignore\" = CVE List entries that name only a Windows release (no product version) are not applied to this product (product is versioned independently of Windows).",
+    "remediationText: replaces the generated action for this product; {target} = fixed release from the data."
+  ],
+  "identities": [
+    {
+      "id": "lm-studio",
+      "label": "LM Studio",
+      "match": "^LM Studio\\b",
+      "cpeRegex": "^a:[^:]+:lm_studio$",
+      "cveList": [
+        {
+          "vendors": [
+            "Element Labs",
+            "lmstudio",
+            "LM Studio"
+          ],
+          "products": [
+            "LM Studio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "docker-desktop",
+      "label": "Docker Desktop",
+      "match": "^Docker Desktop(?:$|\\s)",
+      "cveList": [
+        {
+          "vendors": [
+            "Docker"
+          ],
+          "products": [
+            "Docker Desktop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "git",
+      "label": "Git for Windows",
+      "match": "^Git( version [\\d.]+)?$",
+      "cveList": [
+        {
+          "vendors": [
+            "git",
+            "Git",
+            "git-scm",
+            "Git for Windows",
+            "git-for-windows"
+          ],
+          "products": [
+            "git",
+            "Git",
+            "Git for Windows"
+          ]
+        }
+      ],
+      "eol": {
+        "product": "git"
+      }
+    },
+    {
+      "id": "pgagent",
+      "label": "pgAgent",
+      "match": "^pgAgent",
+      "cpeRegex": "^a:[^:]+:pgagent$",
+      "cveList": [
+        {
+          "vendors": [
+            "PostgreSQL",
+            "PostgreSQL Global Development Group",
+            "pgAdmin",
+            "pgadmin.org"
+          ],
+          "products": [
+            "pgAgent"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pgbouncer",
+      "label": "PgBouncer",
+      "match": "^PgBouncer(?:$|\\s)",
+      "cveList": [
+        {
+          "vendors": [
+            "PgBouncer",
+            "pgbouncer"
+          ],
+          "products": [
+            "PgBouncer"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "postgresql",
+      "label": "PostgreSQL",
+      "match": "^PostgreSQL \\d+",
+      "cveList": [
+        {
+          "vendors": [
+            "PostgreSQL",
+            "PostgreSQL Global Development Group"
+          ],
+          "products": [
+            "PostgreSQL"
+          ]
+        }
+      ],
+      "eol": {
+        "product": "postgresql"
+      }
+    },
+    {
+      "id": "odbc-sql-server",
+      "label": "Microsoft ODBC Driver {1} for SQL Server",
+      "match": "^Microsoft ODBC Driver (\\d+) for SQL Server$",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft ODBC Driver {1} for SQL Server"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "veeam-agent-windows",
+      "label": "Veeam Agent for Microsoft Windows",
+      "match": "^Veeam Agent for Microsoft Windows(?:$|\\s)",
+      "cveList": [
+        {
+          "vendors": [
+            "Veeam"
+          ],
+          "products": [
+            "Veeam Agent for Microsoft Windows",
+            "Agent for Microsoft Windows"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sql-clr-types",
+      "label": "Microsoft System CLR Types for SQL Server",
+      "match": "^Microsoft System CLR Types for SQL Server",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft System CLR Types for SQL Server"
+          ]
+        }
+      ],
+      "parent": {
+        "label": "SQL Server",
+        "release": {
+          "kind": "year",
+          "majorMap": {
+            "10": "2008",
+            "11": "2012",
+            "12": "2014",
+            "13": "2016",
+            "14": "2017",
+            "15": "2019",
+            "16": "2022",
+            "17": "2025",
+            "10.5": "2008"
+          }
+        },
+        "cveList": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "productPattern": "^(microsoft )?sql server [0-9]+( r2)?( for (x64|x86|arm64)-based systems)?( (gdr|cu ?[0-9]+|qfe|sp ?[0-9]+|service pack [0-9]+))?$"
+          }
+        ],
+        "msrc": [
+          "^Microsoft SQL Server {year} for (x64|x86)-based Systems( \\((GDR|CU ?\\d+)\\))?$"
+        ]
+      }
+    },
+    {
+      "id": "dotnet",
+      "label": ".NET runtimes and SDKs",
+      "match": "^Microsoft \\.NET (SDK|Runtime|Host)|^Microsoft ASP\\.NET Core|^Microsoft Windows Desktop Runtime|^Microsoft \\.NET [0-9]+\\.[0-9]+.*(Hosting|Runtime)",
+      "dotnet": true,
+      "dotnetProducts": {
+        "Microsoft.NETCore.App": "^a:microsoft:\\.net(_core)?$",
+        "Microsoft.WindowsDesktop.App": "^a:microsoft:\\.net(_core)?$",
+        "Microsoft.AspNetCore.App": "^a:microsoft:asp\\.net_core$",
+        "SDK": "^a:microsoft:\\.net(_core)?(_sdk)?$"
+      },
+      "dotnetCveList": {
+        "Microsoft.NETCore.App": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "productPattern": "^(microsoft )?\\.net( core)? [0-9]+\\.[0-9]+$"
+          }
+        ],
+        "Microsoft.WindowsDesktop.App": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "productPattern": "^(microsoft )?\\.net( core)? [0-9]+\\.[0-9]+$"
+          }
+        ],
+        "Microsoft.AspNetCore.App": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "productPattern": "^(microsoft )?asp\\.net core [0-9]+\\.[0-9]+$"
+          }
+        ],
+        "SDK": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "productPattern": "^(microsoft )?\\.net( core)? [0-9]+\\.[0-9]+$"
+          }
+        ]
+      },
+      "note": "Hosting bundles install the runtimes listed here; each runtime is compared with records for its own .NET line.",
+      "listMsrc": {
+        "Microsoft.NETCore.App": [
+          "^\\.NET {majorMinor} installed on Windows$",
+          "^\\.NET {majorMinor}$",
+          "^\\.NET Core {majorMinor}$"
+        ],
+        "Microsoft.WindowsDesktop.App": [
+          "^\\.NET {majorMinor} installed on Windows$",
+          "^\\.NET {majorMinor}$",
+          "^\\.NET Core {majorMinor}$"
+        ],
+        "Microsoft.AspNetCore.App": [
+          "^ASP\\.NET Core {majorMinor}$"
+        ],
+        "SDK": [
+          "^\\.NET {majorMinor} installed on Windows$",
+          "^\\.NET {majorMinor}$",
+          "^\\.NET Core {majorMinor}$"
+        ]
+      }
+    },
+    {
+      "id": "windows-exporter",
+      "label": "Prometheus windows_exporter",
+      "match": "^windows_exporter\\b",
+      "cpeRegex": "^a:[^:]+:windows_exporter$",
+      "cveList": [
+        {
+          "vendors": [
+            "prometheus-community",
+            "Prometheus"
+          ],
+          "products": [
+            "windows_exporter",
+            "windows-exporter"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vs-installer",
+      "label": "Visual Studio Installer",
+      "match": "^Microsoft Visual Studio Installer",
+      "cpeRegex": "^a:microsoft:visual_studio_installer$",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Visual Studio Installer",
+            "Microsoft Visual Studio Installer"
+          ]
+        }
+      ],
+      "coveredBy": {
+        "program": "^(Visual Studio (Community|Professional|Enterprise|Build Tools) [0-9]+|SQL Server Management Studio)",
+        "label": "Visual Studio"
+      }
+    },
+    {
+      "id": "iis-express",
+      "label": "IIS Express",
+      "match": "^IIS .*Express",
+      "cpeRegex": "^a:microsoft:(iis_express|internet_information_services_express)$",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "IIS Express",
+            "Internet Information Services Express"
+          ]
+        }
+      ],
+      "coveredBy": {
+        "program": "^(Visual Studio (Community|Professional|Enterprise|Build Tools) [0-9]+|SQL Server Management Studio)",
+        "label": "Visual Studio"
+      }
+    },
+    {
+      "id": "nodejs",
+      "label": "Node.js",
+      "match": "^Node\\.js$",
+      "cveList": [
+        {
+          "vendors": [
+            "nodejs",
+            "Node.js",
+            "OpenJS Foundation"
+          ],
+          "products": [
+            "node",
+            "Node.js"
+          ]
+        }
+      ],
+      "eol": {
+        "product": "nodejs"
+      }
+    },
+    {
+      "id": "web-deploy",
+      "label": "Microsoft Web Deploy",
+      "match": "^Microsoft Web Deploy (\\d+\\.\\d+)$",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Web Deploy {1}",
+            "Microsoft Web Deploy {1}"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sql-localdb",
+      "label": "Microsoft SQL Server {1} LocalDB",
+      "match": "^Microsoft SQL Server (\\d{4}) LocalDB",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft SQL Server {1} LocalDB",
+            "SQL Server {1} LocalDB"
+          ]
+        }
+      ],
+      "parent": {
+        "label": "SQL Server",
+        "release": {
+          "kind": "year",
+          "majorMap": {
+            "10": "2008",
+            "11": "2012",
+            "12": "2014",
+            "13": "2016",
+            "14": "2017",
+            "15": "2019",
+            "16": "2022",
+            "17": "2025",
+            "10.5": "2008"
+          }
+        },
+        "cveList": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "productPattern": "^(microsoft )?sql server [0-9]+( r2)?( for (x64|x86|arm64)-based systems)?( (gdr|cu ?[0-9]+|qfe|sp ?[0-9]+|service pack [0-9]+))?$"
+          }
+        ],
+        "msrc": [
+          "^Microsoft SQL Server {year} for (x64|x86)-based Systems( \\((GDR|CU ?\\d+)\\))?$"
+        ]
+      },
+      "note": "LocalDB runs the SQL Server engine build shown; only records of the same release are used."
+    },
+    {
+      "id": "visual-studio",
+      "label": "Visual Studio {1}",
+      "match": "^Visual Studio (?:Community|Professional|Enterprise) (\\d{4})\\b",
+      "cpeRegex": "^a:microsoft:visual_studio_{1}$",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft Visual Studio {1}"
+          ],
+          "productPattern": "^microsoft visual studio {1}( version [0-9.]+)?$"
+        }
+      ],
+      "msrc": [
+        "^Microsoft Visual Studio {1} version {majorMinor}$"
+      ],
+      "eol": {
+        "product": "visual-studio"
+      }
+    },
+    {
+      "id": "trend-micro-apex-one-agent",
+      "label": "Trend Micro Apex One (agent)",
+      "match": "^Trend Micro Apex One",
+      "cveList": [
+        {
+          "vendors": [
+            "Trend Micro",
+            "Trend Micro, Inc."
+          ],
+          "products": [
+            "Trend Micro Apex One",
+            "Apex One"
+          ]
+        }
+      ],
+      "facts": {},
+      "probes": [],
+      "derive": []
+    },
+    {
+      "id": "edge",
+      "label": "Microsoft Edge (Chromium-based)",
+      "match": "^Microsoft Edge$",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft Edge (Chromium-based)",
+            "Microsoft Edge"
+          ]
+        }
+      ],
+      "msrc": [
+        "^Microsoft Edge \\(Chromium-based\\)$"
+      ],
+      "osEntries": "ignore",
+      "facts": {
+        "osEntries": "ignore"
+      }
+    },
+    {
+      "id": "edge-webview2",
+      "label": "Microsoft Edge WebView2 Runtime",
+      "match": "^Microsoft Edge WebView2",
+      "cpeRegex": "^a:microsoft:(edge_webview2|webview2)$",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft Edge WebView2",
+            "Microsoft Edge WebView2 Runtime"
+          ]
+        }
+      ],
+      "parent": {
+        "label": "Microsoft Edge",
+        "cpe": [
+          "microsoft:edge_chromium"
+        ],
+        "cveList": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "products": [
+              "Microsoft Edge (Chromium-based)",
+              "Microsoft Edge"
+            ]
+          }
+        ],
+        "msrc": [
+          "^Microsoft Edge \\(Chromium-based\\)$"
+        ],
+        "osEntries": "ignore"
+      },
+      "note": "WebView2 ships the same Chromium engine build numbers as Edge.",
+      "osEntries": "ignore",
+      "remediationText": "Update Microsoft Edge WebView2 Runtime to {target} or later. The Evergreen runtime is updated by Microsoft Edge Update - check that the update service is enabled on this server. A Fixed Version runtime shipped inside an application must be updated by that application. (Compared with Microsoft Edge advisories for the same Chromium build - verify applicability.)",
+      "facts": {
+        "osEntries": "ignore"
+      }
+    },
+    {
+      "id": "veeam-component",
+      "label": "Veeam {1}",
+      "match": "^Veeam (Installer Service|Backup Transport)$",
+      "cveList": [
+        {
+          "vendors": [
+            "Veeam"
+          ],
+          "products": [
+            "Veeam {1}",
+            "{1}"
+          ]
+        }
+      ],
+      "parent": {
+        "label": "Veeam Backup & Replication",
+        "cpe": [
+          "veeam:backup_\\&_replication"
+        ],
+        "branchAware": true,
+        "cveList": [
+          {
+            "vendors": [
+              "Veeam"
+            ],
+            "products": [
+              "Backup & Replication",
+              "Veeam Backup & Replication",
+              "Backup and Replication"
+            ]
+          }
+        ]
+      },
+      "note": "Deployed by Veeam Backup & Replication with the same build number."
+    },
+    {
+      "id": "vc-redist",
+      "label": "Microsoft Visual C++ {1} Redistributable",
+      "match": "^Microsoft Visual C\\+\\+ (\\d{4}(?:-\\d{4})?|v\\d+)\\b.*Redistributable",
+      "cpeRegex": "^a:microsoft:visual_c\\\\\\+\\\\\\+.*redistributable",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft Visual C++ {1} Redistributable",
+            "Microsoft Visual C++ Redistributable"
+          ]
+        }
+      ],
+      "majorIsProduct": true,
+      "release": {
+        "kind": "year",
+        "value": "{1}"
+      }
+    },
+    {
+      "id": "crowdstrike-falcon-windows",
+      "label": "CrowdStrike Falcon sensor for Windows",
+      "match": "^CrowdStrike Windows Sensor",
+      "cveList": [
+        {
+          "vendors": [
+            "CrowdStrike"
+          ],
+          "products": [
+            "Falcon sensor for Windows",
+            "Falcon Sensor for Windows",
+            "Falcon Windows Sensor",
+            "Falcon Sensor"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vs-core-editor-fonts",
+      "label": "Visual Studio editor fonts (component)",
+      "match": "^vs_CoreEditorFonts",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "vs_CoreEditorFonts"
+          ]
+        }
+      ],
+      "coveredBy": {
+        "program": "^(Visual Studio (Community|Professional|Enterprise|Build Tools) [0-9]+|SQL Server Management Studio)",
+        "label": "Visual Studio"
+      }
+    },
+    {
+      "id": "python-launcher",
+      "label": "Python Launcher for Windows",
+      "match": "^Python Launcher",
+      "cveList": [
+        {
+          "vendors": [
+            "Python Software Foundation"
+          ],
+          "products": [
+            "Python Launcher",
+            "Python Launcher for Windows"
+          ]
+        }
+      ],
+      "coveredBy": {
+        "program": "^Python 3\\.[0-9]+",
+        "label": "Python"
+      }
+    },
+    {
+      "id": "google-chrome",
+      "label": "Google Chrome",
+      "match": "^Google Chrome$",
+      "cveList": [
+        {
+          "vendors": [
+            "Google"
+          ],
+          "products": [
+            "Chrome"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7-zip",
+      "label": "7-Zip",
+      "match": "^7-Zip",
+      "cveList": [
+        {
+          "vendors": [
+            "7-Zip",
+            "Igor Pavlov"
+          ],
+          "products": [
+            "7-Zip"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sql-server-instances",
+      "label": "SQL Server instances",
+      "match": "^Microsoft SQL Server (\\d{4})(?: \\((?:64|32)-bit\\))?$",
+      "inventoryList": "sqlInstances",
+      "release": {
+        "kind": "year",
+        "majorMap": {
+          "10": "2008",
+          "11": "2012",
+          "12": "2014",
+          "13": "2016",
+          "14": "2017",
+          "15": "2019",
+          "16": "2022",
+          "17": "2025",
+          "10.5": "2008"
+        }
+      },
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "productPattern": "^(microsoft )?sql server [0-9]+( r2)?( for (x64|x86|arm64)-based systems)?( (gdr|cu ?[0-9]+|qfe|sp ?[0-9]+|service pack [0-9]+))?$"
+        }
+      ],
+      "note": "Each instance's patch level is compared with the SQL Server records of its own release; records for other releases are set aside.",
+      "msrc": [
+        "^Microsoft SQL Server {year} for (x64|x86)-based Systems( \\((GDR|CU ?\\d+)\\))?$"
+      ],
+      "eol": {
+        "product": "mssqlserver",
+        "cycle": "{1}"
+      }
+    },
+    {
+      "id": "sql-server-component",
+      "label": "SQL Server component: {1}",
+      "match": "^(Microsoft SQL Server \\d{4}( R2)? (Setup( \\([A-Za-z]+\\))?|T-SQL Language Service|Management Objects( \\(x64\\))?)|Microsoft VSS Writer for SQL Server \\d{4}|Browser for SQL Server \\d{4}|Microsoft SQL Server System CLR Types( \\(x64\\))?)$",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "{1}"
+          ]
+        }
+      ],
+      "parent": {
+        "label": "SQL Server",
+        "release": {
+          "kind": "year",
+          "majorMap": {
+            "10": "2008",
+            "11": "2012",
+            "12": "2014",
+            "13": "2016",
+            "14": "2017",
+            "15": "2019",
+            "16": "2022",
+            "17": "2025",
+            "10.5": "2008"
+          }
+        },
+        "cveList": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "productPattern": "^(microsoft )?sql server [0-9]+( r2)?( for (x64|x86|arm64)-based systems)?( (gdr|cu ?[0-9]+|qfe|sp ?[0-9]+|service pack [0-9]+))?$"
+          }
+        ],
+        "msrc": [
+          "^Microsoft SQL Server {year} for (x64|x86)-based Systems( \\((GDR|CU ?\\d+)\\))?$"
+        ]
+      },
+      "note": "Installed and updated with SQL Server."
+    },
+    {
+      "id": "ole-db-driver",
+      "label": "Microsoft OLE DB Driver for SQL Server",
+      "match": "^Microsoft OLE DB Driver( \\d+)? for SQL Server",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "productPattern": "^microsoft ole db driver( [0-9]+)? for sql server$"
+        }
+      ]
+    },
+    {
+      "id": "sql-native-client",
+      "label": "SQL Server {1} Native Client",
+      "match": "^Microsoft SQL Server (\\d{4}) Native Client",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft SQL Server {1} Native Client",
+            "SQL Server {1} Native Client",
+            "SQL Server Native Client",
+            "Microsoft SQL Server Native Client"
+          ]
+        }
+      ],
+      "parent": {
+        "label": "SQL Server",
+        "release": {
+          "kind": "year",
+          "majorMap": {
+            "10": "2008",
+            "11": "2012",
+            "12": "2014",
+            "13": "2016",
+            "14": "2017",
+            "15": "2019",
+            "16": "2022",
+            "17": "2025",
+            "10.5": "2008"
+          }
+        },
+        "cveList": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "productPattern": "^(microsoft )?sql server [0-9]+( r2)?( for (x64|x86|arm64)-based systems)?( (gdr|cu ?[0-9]+|qfe|sp ?[0-9]+|service pack [0-9]+))?$"
+          }
+        ],
+        "msrc": [
+          "^Microsoft SQL Server {year} for (x64|x86)-based Systems( \\((GDR|CU ?\\d+)\\))?$"
+        ]
+      }
+    },
+    {
+      "id": "ssms",
+      "label": "SQL Server Management Studio",
+      "match": "^(Microsoft )?SQL Server Management Studio\\b",
+      "release": {
+        "kind": "major"
+      },
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "productPattern": "^(microsoft )?sql server management studio( [0-9]+(\\.[0-9]+)?)?$"
+        }
+      ]
+    },
+    {
+      "id": "azure-data-studio",
+      "label": "Azure Data Studio",
+      "match": "^Azure Data Studio\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Azure Data Studio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "report-builder",
+      "label": "Microsoft Report Builder",
+      "match": "^Microsoft (SQL Server )?Report Builder",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft Report Builder",
+            "Report Builder",
+            "SQL Server Report Builder",
+            "Microsoft SQL Server Report Builder"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ssrs",
+      "label": "SQL Server Reporting Services",
+      "match": "^Microsoft SQL Server( \\d{4})? Reporting Services",
+      "release": {
+        "kind": "year",
+        "majorMap": {
+          "10": "2008",
+          "11": "2012",
+          "12": "2014",
+          "13": "2016",
+          "14": "2017",
+          "15": "2019",
+          "16": "2022",
+          "17": "2025",
+          "10.5": "2008"
+        }
+      },
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "productPattern": "^(microsoft )?(sql server( [0-9]+)? )?reporting services( [0-9]+)?$"
+        }
+      ]
+    },
+    {
+      "id": "iis-arr",
+      "label": "IIS Application Request Routing",
+      "match": "^Microsoft Application Request Routing",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Application Request Routing",
+            "Microsoft Application Request Routing",
+            "IIS Application Request Routing"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "iis-url-rewrite",
+      "label": "IIS URL Rewrite Module",
+      "match": "^IIS URL Rewrite Module",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "IIS URL Rewrite Module",
+            "URL Rewrite Module",
+            "IIS URL Rewrite"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ms-mpi",
+      "label": "Microsoft MPI",
+      "match": "^Microsoft MPI\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft MPI",
+            "MS-MPI",
+            "Microsoft Message Passing Interface"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "access-db-engine",
+      "label": "Microsoft Access Database Engine {1}",
+      "match": "^Microsoft Access database engine (\\d{4})",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft Access Database Engine {1}",
+            "Microsoft Access Database Engine"
+          ]
+        }
+      ],
+      "parent": {
+        "label": "Microsoft Office {1}",
+        "cveList": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "productPattern": "^microsoft office {1}( (32|64)-bit editions?)?$"
+          }
+        ],
+        "msrc": [
+          "^Microsoft Office {1} \\((32|64)-bit editions?\\)$"
+        ]
+      },
+      "note": "The Access Database Engine is serviced by Office updates and carries Office build numbers.",
+      "eol": {
+        "product": "office",
+        "cycle": "{1}"
+      }
+    },
+    {
+      "id": "mysql-connector-odbc",
+      "label": "MySQL Connector/ODBC",
+      "match": "^MySQL Connector/ODBC\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Oracle",
+            "Oracle Corporation",
+            "MySQL"
+          ],
+          "products": [
+            "MySQL Connector/ODBC",
+            "Connector/ODBC",
+            "MySQL Connectors",
+            "Connectors"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oracle-database",
+      "label": "Oracle Database",
+      "match": "^Oracle Database \\d+[a-z]*\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Oracle",
+            "Oracle Corporation"
+          ],
+          "products": [
+            "Oracle Database Server",
+            "Oracle Database"
+          ]
+        }
+      ],
+      "note": "The installer version of Oracle Database may not show the applied Release Update; confirm the patch level with Oracle tools."
+    },
+    {
+      "id": "rapid-recovery",
+      "label": "Quest Rapid Recovery {1}",
+      "match": "^Rapid Recovery (Agent|Core)\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Quest",
+            "Quest Software",
+            "Quest Software Inc."
+          ],
+          "products": [
+            "Rapid Recovery",
+            "Rapid Recovery {1}",
+            "Quest Rapid Recovery"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vs-build-tools",
+      "label": "Visual Studio Build Tools {1}",
+      "match": "^Visual Studio Build Tools (\\d{4})",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Build Tools for Visual Studio {1}",
+            "Visual Studio Build Tools {1}"
+          ]
+        }
+      ],
+      "parent": {
+        "label": "Visual Studio {1}",
+        "cpeRegex": "^a:microsoft:visual_studio_{1}$",
+        "branchAware": true,
+        "cveList": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "products": [
+              "Microsoft Visual Studio {1}"
+            ],
+            "productPattern": "^microsoft visual studio {1}( version [0-9.]+)?$"
+          }
+        ]
+      },
+      "note": "Build Tools is a Visual Studio edition with the same version numbers."
+    },
+    {
+      "id": "vsta",
+      "label": "Visual Studio Tools for Applications {1}",
+      "match": "^Microsoft Visual Studio Tools for Applications (\\d{4})",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft Visual Studio Tools for Applications {1}",
+            "Visual Studio Tools for Applications {1}"
+          ]
+        }
+      ],
+      "coveredBy": {
+        "program": "^(Microsoft SQL Server \\d{4} \\((64|32)-bit\\)|SQL Server Management Studio|Visual Studio (Community|Professional|Enterprise) \\d{4})",
+        "label": "SQL Server / SSMS / Visual Studio"
+      }
+    },
+    {
+      "id": "windows-sdk",
+      "label": "Windows SDK",
+      "match": "^(Windows Software Development Kit|Windows SDK)\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Windows SDK",
+            "Windows Software Development Kit",
+            "Microsoft Windows SDK"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dotnet-uninstall-tool",
+      "label": ".NET Uninstall Tool",
+      "match": "^Microsoft \\.NET( Core)? SDK Uninstall Tool",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            ".NET Uninstall Tool",
+            "dotnet-core-uninstall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "openjdk",
+      "label": "OpenJDK (Microsoft Build)",
+      "match": "^Microsoft Build of OpenJDK\\b",
+      "versionFromName": "OpenJDK (\\d+\\.\\d+\\.\\d+)",
+      "branchAware": true,
+      "cpeRegex": "^a:oracle:(openjdk|jdk)$",
+      "cveList": [
+        {
+          "vendors": [
+            "Oracle",
+            "Oracle Corporation"
+          ],
+          "products": [
+            "Java SE",
+            "Java SE JDK and JRE",
+            "Oracle Java SE"
+          ]
+        }
+      ],
+      "note": "Microsoft Build of OpenJDK is built from OpenJDK; Oracle's Java SE records list the affected OpenJDK update versions."
+    },
+    {
+      "id": "manageengine-endpoint-central",
+      "label": "ManageEngine Endpoint Central (UEMS agent)",
+      "match": "^ManageEngine (UEMS|Endpoint Central|Desktop Central)\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Zohocorp",
+            "ManageEngine",
+            "Zoho Corporation",
+            "Zoho Corp"
+          ],
+          "products": [
+            "ManageEngine Endpoint Central",
+            "Endpoint Central",
+            "ManageEngine Desktop Central",
+            "Desktop Central"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kingsoft-office",
+      "label": "Kingsoft WPS Office",
+      "match": "^(Kingsoft Office|WPS Office)\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Kingsoft",
+            "Kingsoft Office Software"
+          ],
+          "products": [
+            "WPS Office"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infor-product",
+      "label": "Infor {1}",
+      "match": "^Infor ([A-Za-z/][A-Za-z0-9 ./-]*?)(?: Installer)?(?: \\(.*\\))?(?: [0-9][0-9.]*)?$",
+      "cveList": [
+        {
+          "vendors": [
+            "Infor"
+          ],
+          "products": [
+            "Infor {1}",
+            "{1}"
+          ]
+        }
+      ],
+      "note": "Infor publishes few public CVE records; check Infor's customer portal for security notices."
+    },
+    {
+      "id": "infor-crm",
+      "label": "Infor CRM (formerly SalesLogix)",
+      "match": "^Infor CRM\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Infor",
+            "Swiftpage",
+            "Sage"
+          ],
+          "products": [
+            "Infor CRM",
+            "SalesLogix",
+            "Saleslogix",
+            "Sage SalesLogix"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "java-oracle",
+      "label": "Oracle Java SE",
+      "match": "^(Java [0-9]+ Update [0-9]+|Java\\(TM\\) SE|Java SE Development Kit [0-9]+|Java [0-9]+)\\b",
+      "versionScheme": "java-windows",
+      "listedMeansAndEarlier": true,
+      "cveList": [
+        {
+          "vendors": [
+            "Oracle",
+            "Oracle Corporation"
+          ],
+          "products": [
+            "Java SE",
+            "Java SE JDK and JRE",
+            "Oracle Java SE",
+            "Java SE Embedded"
+          ],
+          "productPattern": "^(oracle )?java se( jdk and jre| embedded)?$"
+        }
+      ],
+      "eol": {
+        "product": "oracle-jdk"
+      },
+      "note": "Oracle lists the latest affected version of each Java line; earlier versions of that line are affected too."
+    },
+    {
+      "id": "amazon-corretto",
+      "label": "Amazon Corretto",
+      "match": "^Amazon Corretto\\b",
+      "versionScheme": "java-corretto",
+      "listedMeansAndEarlier": true,
+      "cveList": [
+        {
+          "vendors": [
+            "Amazon",
+            "Amazon Web Services"
+          ],
+          "products": [
+            "Amazon Corretto",
+            "Corretto"
+          ]
+        }
+      ],
+      "parent": {
+        "label": "OpenJDK / Oracle Java SE",
+        "cveList": [
+          {
+            "vendors": [
+              "Oracle",
+              "Oracle Corporation"
+            ],
+            "products": [
+              "Java SE",
+              "Java SE JDK and JRE",
+              "Oracle Java SE",
+              "Java SE Embedded"
+            ],
+            "productPattern": "^(oracle )?java se( jdk and jre| embedded)?$"
+          }
+        ]
+      },
+      "eol": {
+        "product": "amazon-corretto"
+      },
+      "note": "Corretto is built from OpenJDK; when no Corretto record exists, Oracle Java SE records of the same version are used (Low confidence)."
+    },
+    {
+      "id": "dotnet-framework",
+      "label": ".NET Framework 4.x (runtime, from registry)",
+      "match": "^(Microsoft \\.NET Framework [0-9.]+ (SDK|Targeting Pack|Multi-Targeting Pack)( \\([A-Z]+\\))?|ClickOnce Bootstrapper Package for Microsoft \\.NET Framework)",
+      "inventoryList": "netFramework",
+      "listMsrc": {
+        "*": [
+          "^Microsoft \\.NET Framework (3\\.5 AND |3\\.5\\.1 AND )?{majorMinor}(\\.1)? (on|for) {hostOs}( for x64-based Systems)?( \\(.*\\))?$"
+        ]
+      },
+      "listCveList": {
+        "*": [
+          {
+            "vendors": [
+              "Microsoft",
+              "Microsoft Corporation"
+            ],
+            "productPattern": "^microsoft \\.net framework (3\\.5 and |3\\.5\\.1 and )?4\\.8(\\.1)?$"
+          }
+        ]
+      },
+      "note": "Developer packs (targeting packs, SDK, ClickOnce) are reference files; the .NET Framework runtime installed with Windows is assessed instead."
+    },
+    {
+      "id": "aspnet-mvc",
+      "label": "ASP.NET MVC {1}",
+      "match": "^Microsoft ASP\\.NET MVC ([0-9]+)( Runtime)?$",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "productPattern": "^(microsoft )?asp\\.net mvc {1}(\\.[0-9]+)?$"
+        }
+      ]
+    },
+    {
+      "id": "help-viewer",
+      "label": "Microsoft Help Viewer",
+      "match": "^Microsoft Help Viewer\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft Help Viewer",
+            "Help Viewer"
+          ]
+        }
+      ],
+      "coveredBy": {
+        "program": "^(Visual Studio (Community|Professional|Enterprise|Build Tools) [0-9]+|SQL Server Management Studio|Microsoft SQL Server Management Studio)",
+        "label": "Visual Studio / SSMS"
+      }
+    },
+    {
+      "id": "adal-sql",
+      "label": "Active Directory Authentication Library for SQL Server",
+      "match": "^Active Directory Authentication Library for SQL Server",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Active Directory Authentication Library for SQL Server",
+            "Active Directory Authentication Library"
+          ]
+        }
+      ],
+      "coveredBy": {
+        "program": "^(Microsoft SQL Server [0-9]{4} \\((64|32)-bit\\)|SQL Server Management Studio|Microsoft SQL Server Management Studio)",
+        "label": "SQL Server / SSMS"
+      }
+    },
+    {
+      "id": "sql2005-compat",
+      "label": "SQL Server 2005 Backward Compatibility",
+      "match": "^Microsoft SQL Server 2005 Backward compatibility",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft",
+            "Microsoft Corporation"
+          ],
+          "products": [
+            "Microsoft SQL Server 2005",
+            "SQL Server 2005"
+          ]
+        }
+      ],
+      "eol": {
+        "product": "mssqlserver",
+        "cycle": "2005"
+      },
+      "note": "A SQL Server 2005 component; that release line no longer receives updates. Remove it if nothing uses it."
+    },
+    {
+      "id": "sap-crystal",
+      "label": "SAP Crystal Reports",
+      "match": "^SAP Crystal Reports\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "SAP",
+            "SAP SE"
+          ],
+          "products": [
+            "SAP Crystal Reports",
+            "Crystal Reports"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sap-crystal-runtime",
+      "label": "SAP Crystal Reports for Visual Studio (runtime)",
+      "match": "^SAP Crystal Reports runtime engine for \\.NET",
+      "cveList": [
+        {
+          "vendors": [
+            "SAP",
+            "SAP SE"
+          ],
+          "products": [
+            "Crystal Reports for VS",
+            "Crystal Reports for Visual Studio",
+            "SAP Crystal Reports for Visual Studio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hpe-ssa",
+      "label": "HPE Smart Storage Administrator",
+      "match": "^(HPE )?Smart Storage Administrator\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Hewlett Packard Enterprise",
+            "HPE"
+          ],
+          "products": [
+            "Smart Storage Administrator",
+            "HPE Smart Storage Administrator"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hpe-tools",
+      "label": "HPE {1}",
+      "match": "^HPE (Lights-Out Online Configuration Utility|Smart Array SR Event Notification Service)\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Hewlett Packard Enterprise",
+            "HPE"
+          ],
+          "products": [
+            "{1}",
+            "HPE {1}"
+          ]
+        }
+      ],
+      "note": "HPE publishes advisories mainly for firmware (iLO); keep these tools current with the Service Pack for ProLiant."
+    },
+    {
+      "id": "matrox-graphics",
+      "label": "Matrox Graphics Software",
+      "match": "^Matrox Graphics Software\\b",
+      "cveList": [
+        {
+          "vendors": [
+            "Matrox"
+          ],
+          "products": [
+            "Matrox Graphics Software",
+            "Matrox Graphics Driver"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "user-microsoft-sql-server-2014-express-localdb",
+      "label": "Microsoft SQL Server 2014 Express LocalDB",
+      "match": "^Microsoft SQL Server 2014 Express LocalDB(?:$|[\\s(-])",
+      "cveList": [
+        {
+          "vendors": [
+            "Microsoft"
+          ],
+          "products": [
+            "Microsoft SQL Server"
+          ]
+        }
+      ],
+      "addedBy": "Coverage tab",
+      "addedAt": "2026-11-17T10:44:50.789Z"
+    }
+  ]
+}

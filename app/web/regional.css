@@ -1,0 +1,16 @@
+/* VC VAPT update 31 (VC_REGIONAL_VIEW_V31): regional sources on the Feeds page and the chart label editor. */
+.rg-src { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rg-badge { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; letter-spacing: .02em; background: var(--pri-soft); color: var(--pri); }
+.rg-note { display: block; margin-top: 3px; }
+.rg-err { display: block; margin-top: 4px; }
+
+.hc-labels { margin: 4px 0 14px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
+.hc-labels[hidden] { display: none; }
+.hc-lab-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.hc-lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px 14px; }
+.hc-lab-grid .f > span { font-size: 12px; font-weight: 600; }
+.hc-lab-grid input { width: 100%; }
+.hc-lab-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.hc-lab-actions .tt-spacer { flex: 1; }
+.hc-tools [data-hc-labels][hidden] { display: none; }
+@media print { .hc-labels, [data-hc-labels] { display: none !important; } }

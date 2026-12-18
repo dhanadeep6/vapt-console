@@ -1,0 +1,5 @@
+/* VC VAPT update 53.1 - dashboards in the side menu, dashboard note on security-testing pages. */
+nav a.v53-side { padding-left: 28px; font-size: 13px; opacity: .92; }
+nav a.v53-side::before { content: ''; position: absolute; left: 16px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: currentColor; opacity: .55; }
+nav a.v53-side.v53-side-admin { font-style: italic; }
+.v531-scope { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--line, #e2e8f0); border-radius: 10px; background: var(--surface-2, #f8fafc); font-size: 13px; }

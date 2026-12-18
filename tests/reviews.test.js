@@ -1,0 +1,22 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const db=require('../app/lib/db');
+const store=require('../app/lib/store');
+test('assigned work, accepted risk and reopening on expiry',t=>{
+  const d=db.open(':memory:');
+  t.after(()=>db.close());
+  d.exec("INSERT INTO assets(id,name,host,os) VALUES('a','sample','localhost','linux'); INSERT INTO scans(id,asset_id,status,started_at) VALUES('s','a','ok','2026-01-01'); INSERT INTO findings(scan_id,asset_id,cve,component,data) VALUES('s','a','CVE-2099-1000','lib','{}')");
+  const review={assetId:'a',component:'lib',cve:'CVE-2099-1000',status:'Assigned'};
+  assert.throws(()=>store.saveReview(review),/owner/);
+  review.owner='team';
+  assert.throws(()=>store.saveReview({...review,dueDate:'2026-02-30'}),/calendar/);
+  store.saveReview(review);
+  assert.equal(store.latestFindings().items[0].review.owner,'team');
+  review.status='Accepted risk';
+  assert.throws(()=>store.saveReview(review),/reason/);
+  store.saveReview({...review,note:'temporary',expiresOn:'2099-01-01'});
+  assert.equal(store.latestFindings({review:'Accepted risk'}).total,1);
+  d.exec("UPDATE reviews SET expires_on='2001-01-01'");
+  assert.equal(store.latestFindings({review:'Reopened'}).items[0].review.status,'Reopened');
+});

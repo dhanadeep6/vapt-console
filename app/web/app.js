@@ -489,7 +489,7 @@ function findingsTable(items, showAsset = true) {
   return table([...(showAsset ? ['Asset'] : []), 'Priority', 'Severity', 'CVE / advisory', 'Component', 'Installed', 'Fix', 'Confidence', 'Review'], items.map((f, i) => [
     ...(showAsset ? [`<a href="/assets/${e(f.assetId)}">${e(f.assetName)}</a>`] : []), `<span class="small">${e(f.priority)}</span>`, `${sev(f.severity)} <span class="small muted">${e(f.cvss ?? '')}</span>`,
     `<button class="link" type="button" data-i="${i}">${e(f.cve)}</button>${f.malicious ? ' <span class="tag kev">MALICIOUS</span>' : f.exploited ? ' <span class="tag kev">KEV</span>' : ''}`,
-    e(f.component), `<span class="mono">${e(f.installedVersion)}</span>`, `<span class="mono">${e(f.fixedVersion || '')}</span>${f.kb ? `<div class="small muted">${e(f.kb)}</div>` : ''}`, conf(f.confidence), `<span class="small">${e(f.review?.status)}</span>`]), 'No findings match.');
+    e(f.component), `<span class="mono">${e(f.installedVersion)}</span>`, `<span class="mono">${e(f.fixedVersion || '')}</span>${f.kb ? `<div class="small muted">${e(f.kb)}</div>` : ''}`, conf(f.confidence), `<span class="small">${e(f.review?.status)}${f.review?.overdue ? " · Overdue" : ""}</span>`]), 'No findings match.');
 }
 function findingDetail(f, states, onSaved) {
   showDialog(`<h2>${e(f.cve)} ${sev(f.severity)} ${conf(f.confidence)}</h2>
@@ -504,7 +504,10 @@ function findingDetail(f, states, onSaved) {
     <dt>EPSS</dt><dd>${f.epss ? `${(f.epss.score * 100).toFixed(2)}% chance of exploitation in 30 days (percentile ${(f.epss.percentile * 100).toFixed(0)})` : 'n/a'}</dd>
     <dt>References</dt><dd class="small">${(f.references || []).map((r) => /^https:\/\//.test(r) ? `<a href="${e(r)}" target="_blank" rel="noopener noreferrer">${e(r)}</a>` : e(r)).join('<br>')}</dd></dl>
     <div data-feature="reviews"><h3>Review</h3><form id="rv" class="form"><label class="f">Status<select name="status">${states.map((s) => `<option${s === f.review.status ? ' selected' : ''}>${e(s)}</option>`).join('')}</select></label>
-    <label class="f wide">Note<textarea name="note" rows="3">${e(f.review.note)}</textarea></label><div class="wide"><button class="primary" type="submit">Save review</button></div></form></div>`);
+    <label class="f">Owner<input name="owner" maxlength="120" value="${e(f.review.owner || '')}"></label>
+    <label class="f">Remediation due<input name="dueDate" type="date" value="${e(f.review.dueDate || '')}"></label>
+    <label class="f">Exception expiry (UTC)<input name="expiresOn" type="date" value="${e(f.review.expiresOn || '')}"></label>
+    <label class="f wide">Note (required for exceptions)<textarea name="note" rows="3">${e(f.review.note)}</textarea></label><div class="wide"><button class="primary" type="submit">Save review</button></div></form></div>`);
   if (typeof window.__vcOnFinding === 'function') { try { window.__vcOnFinding(f, onSaved); } catch (err) { console.error(err); } } /* VC_VC_V42 */
     $('#rv').addEventListener('submit', busy(null, async (ev) => {
     ev.preventDefault();

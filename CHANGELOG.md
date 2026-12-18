@@ -11,3 +11,7 @@ Local account roles, default viewer access and optional encrypted authenticator 
 ## 0.4.0
 
 Preserve duplicate evidence, validate CVSS metrics, and explain priority decisions separately from severity.
+
+## 0.5.0
+
+Assign findings, track due dates and reopen expired exceptions in the latest findings view.

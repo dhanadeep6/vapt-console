@@ -110,6 +110,7 @@ const scans = {
  *  VC_PERF_V17: same filters, same ordering and same output as before, executed in two steps:
  *  1. find the latest successful scan per asset once, then rank only the small sort columns of its findings;
  *  2. read the full finding data for the requested page only (previously every row's JSON was carried through the sort). */
+const reviewState = "CASE WHEN r.expires_on < date('now') THEN 'Reopened' ELSE COALESCE(r.status,'Open') END";
 function latestFindings({ assetId, assetIds, severity, confidence, exploited, review, q, priority, type, limit = 50, offset = 0 } = {}) { // VC_FINDING_TYPES_V1
   const where = [];
   const args = [];
@@ -120,7 +121,7 @@ function latestFindings({ assetId, assetIds, severity, confidence, exploited, re
   if (confidence) { where.push('f.confidence = ?'); args.push(confidence); }
   if (priority) { where.push('f.priority LIKE ?'); args.push(`${priority}%`); }
   if (exploited) where.push('f.exploited = 1');
-  if (review) { where.push("COALESCE(r.status, 'Open') = ?"); args.push(review); }
+  if (review) { where.push(reviewState + " = ?"); args.push(review); }
   if (q) { where.push('(f.cve LIKE ? OR f.component LIKE ? OR a.name LIKE ?)'); args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
   const latest = `WITH lt AS (SELECT asset_id, max(started_at) m FROM scans WHERE status = 'ok' GROUP BY asset_id),
     ls AS (SELECT s.id, s.started_at FROM lt JOIN scans s ON s.asset_id = lt.asset_id AND s.status = 'ok' AND s.started_at = lt.m)`;
@@ -128,10 +129,10 @@ function latestFindings({ assetId, assetIds, severity, confidence, exploited, re
     LEFT JOIN reviews r ON r.asset_id = f.asset_id AND r.cve = f.cve AND r.component = f.component${where.length ? ` WHERE ${where.join(' AND ')}` : ''}`;
   const d = open();
   const total = d.prepare(`${latest} SELECT count(*) n ${base}`).get(...args).n;
-  const page = d.prepare(`${latest} SELECT f.rowid rid, a.id asset_id, a.name asset_name, s.started_at, r.status review_status, r.note review_note, r.updated_at review_at ${base}
+  const page = d.prepare(`${latest} SELECT f.rowid rid, a.id asset_id, a.name asset_name, s.started_at, ${reviewState} review_status, r.owner, r.due_date, r.expires_on, r.note review_note, r.updated_at review_at ${base}
     ORDER BY f.priority, CASE f.severity WHEN 'Critical' THEN 0 WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 WHEN 'Low' THEN 3 ELSE 4 END, f.cve, f.rowid LIMIT ? OFFSET ?`).all(...args, limit, offset);
   const getData = d.prepare('SELECT data FROM findings WHERE rowid = ?');
-  return { total, items: page.map((r) => ({ ...J(getData.get(r.rid)?.data, {}), assetId: r.asset_id, assetName: r.asset_name, scannedAt: r.started_at, review: { status: r.review_status || 'Open', note: r.review_note || '', updatedAt: r.review_at } })) };
+  return { total, items: page.map((r) => ({ ...J(getData.get(r.rid)?.data, {}), assetId: r.asset_id, assetName: r.asset_name, scannedAt: r.started_at, review: { overdue: !!r.due_date && r.due_date < nowIso().slice(0,10) && !["Accepted risk","False positive"].includes(r.review_status), owner: r.owner, dueDate: r.due_date, expiresOn: r.expires_on, status: r.review_status || 'Open', note: r.review_note || '', updatedAt: r.review_at } })) };
 }
 /** VC_V53_HISTORY: findings of ONE stored scan (any scan in the history, not only the latest), with filters and paging. */
 function scanFindings(scanId, { severity, q, exploited, limit = 50, offset = 0 } = {}) {
@@ -150,13 +151,24 @@ function scanFindings(scanId, { severity, q, exploited, limit = 50, offset = 0 }
   return { scan: { id: s.id, assetId: s.asset_id, startedAt: s.started_at, status: s.status, mode: s.mode || 'scan' }, total, bySeverity: Object.fromEntries(sev.map((r) => [r.severity || 'Unknown', r.n])),
     items: rows.map((r) => { const x = J(r.data, {}); return { ...x, cve: x.cve || r.cve, component: x.component || r.component, severity: x.severity || r.severity }; }) };
 }
-const REVIEW_STATES = ['Open', 'Investigating', 'Accepted risk', 'False positive', 'Remediated - awaiting rescan'];
-function saveReview({ assetId, cve, component, status, note }) {
+const REVIEW_STATES = ['Open', 'Assigned', 'Investigating', 'In progress', 'Reopened', 'Accepted risk', 'False positive', 'Remediated - awaiting rescan'];
+function saveReview({ assetId, cve, component, status, note, owner='', dueDate='', expiresOn='' }) {
+  const exception = ['Accepted risk','False positive'].includes(status);
+  if (!exception) expiresOn = '';
+  for (const date of [dueDate,expiresOn]) {
+    if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
+        new Date(date).toISOString().slice(0,10) !== date)) throw Error('Invalid calendar date');
+  }
+  if (exception && (!String(note || '').trim() || !expiresOn || expiresOn < nowIso().slice(0,10))) {
+    throw Error('Exceptions require a reason and a current or future expiry date');
+  }
+  if (status === 'Assigned' && !String(owner).trim()) throw Error('Specify an owner');
+  if (!cve || !component) throw Error('Select a finding');
   if (!REVIEW_STATES.includes(status)) throw new Error('Invalid review status');
   if (!assets.get(assetId)) throw new Error('Unknown asset');
-  open().prepare(`INSERT INTO reviews (asset_id, cve, component, status, note, updated_at) VALUES (?,?,?,?,?,?)
-    ON CONFLICT(asset_id, cve, component) DO UPDATE SET status = excluded.status, note = excluded.note, updated_at = excluded.updated_at`)
-    .run(assetId, String(cve).slice(0, 80), String(component).slice(0, 300), status, String(note || '').slice(0, 4000), nowIso());
+  open().prepare(`INSERT INTO reviews (asset_id, cve, component, status, note, updated_at, owner, due_date, expires_on) VALUES (?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(asset_id, cve, component) DO UPDATE SET owner=excluded.owner, due_date=excluded.due_date, expires_on=excluded.expires_on, status = excluded.status, note = excluded.note, updated_at = excluded.updated_at`)
+    .run(assetId, String(cve).slice(0, 80), String(component).slice(0, 300), status, String(note || '').slice(0, 4000), nowIso(), String(owner).trim().slice(0,120), dueDate || null, expiresOn || null);
 }
 
 module.exports = { assets, scans, latestFindings, scanFindings, saveReview, REVIEW_STATES, J };

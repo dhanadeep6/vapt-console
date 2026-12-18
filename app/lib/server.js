@@ -322,7 +322,19 @@ route('GET', '/api/findings', (req, res, p, url) => {
     priority: q.get('priority') || undefined, type: q.get('type') || undefined, exploited: q.get('exploited') === '1' /* VC_FINDING_TYPES_V1 */, review: q.get('review') || undefined, q: (q.get('q') || '').slice(0, 100) || undefined,
     limit: Math.min(200, Number(q.get('limit')) || 50), offset: Math.max(0, Number(q.get('offset')) || 0) });
 });
-route('POST', '/api/reviews', async (req) => { const b = await body(req); store.saveReview(b); audit('review', `${b.assetId} ${b.cve} ${b.status}`); return { ok: true }; });
+route('POST','/api/reviews',async req=>{
+  const b = await body(req);
+  const visibility = seen(req);
+  if (visibility && !visibility.has(b.assetId)) throw new HttpErr(404,'Asset not found');
+  if (!open().prepare('SELECT 1 FROM findings WHERE asset_id=? AND cve=? AND component=? LIMIT 1').get(
+    String(b.assetId),String(b.cve),String(b.component))) throw new HttpErr(400,'Unknown finding');
+  require('./db').tx(()=>{
+    try { store.saveReview(b); }
+    catch (e) { if (e.code) throw e; throw new HttpErr(400,e.message); }
+    audit('review',[auth.session(req)?.user || 'service',b.assetId,b.cve,b.status].join(' '));
+  });
+  return {ok:true};
+});
 route('GET', '/api/review-states', () => store.REVIEW_STATES);
 route('GET', '/api/remediation', (req, res, p, url) => {
   const assetId = url.searchParams.get('asset');

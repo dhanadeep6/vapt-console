@@ -17,7 +17,13 @@ const steps = [
       }
     }
   },
-  db => db.exec('CREATE INDEX IF NOT EXISTS audit_action_id ON audit(action,id); CREATE INDEX IF NOT EXISTS findings_asset_cve ON findings(asset_id,cve)')
+  db => db.exec('CREATE INDEX IF NOT EXISTS audit_action_id ON audit(action,id); CREATE INDEX IF NOT EXISTS findings_asset_cve ON findings(asset_id,cve)'),
+  db => db.exec(`
+    ALTER TABLE reviews ADD COLUMN owner TEXT;
+    ALTER TABLE reviews ADD COLUMN due_date TEXT;
+    ALTER TABLE reviews ADD COLUMN expires_on TEXT;
+    CREATE INDEX reviews_due ON reviews(due_date);
+  `)
 ];
 
 function migrate(db) {

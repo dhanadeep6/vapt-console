@@ -33,7 +33,11 @@
     root.dataset.role = me && me.role === 'admin' ? 'admin' : 'user';
     root.dataset.auth = 'local';
     const off = me && me.role !== 'admin' && me.features ? Object.keys(me.features).filter((k) => me.features[k] === false) : [];
-    root.dataset.off = off.join(' ');
+    if (me?.role !== 'admin') {
+      off.push('scan','assetEdit','email','connection','naming','settings');
+      if (me?.role !== 'analyst') off.push('reviews');
+    }
+    root.dataset.off = [...new Set(off)].join(' ');
     sideRole(me);
   }
   function sideRole(me) {
@@ -67,7 +71,7 @@
   async function adminPage() {
     const me = await window.__vcMe;
     const content = $('#content');
-    if (!me || me.role !== 'admin') return localLoginPage(content, me);
+    if (!me || me.role !== 'admin') return notAdmin(content, me);
     title('Administration', 'System', '<button type="button" data-adm-logout>Sign out</button>');
     content.innerHTML = `<div class="adm-hello"><span class="sr-dot sr-admin" aria-hidden="true"></span><span>Signed in as <b>${esc(me.name || me.user)}</b>${me.name && me.name !== me.user ? ` (${esc(me.user)})` : ''} &middot; session ends ${esc(fmt(me.expiresAt))}</span></div>`
       + card('Console health', '<div id="readiness" class="health-grid" aria-live="polite">Checking services…</div><nav class="admin-links"><a href="/feeds">Manage feeds</a><a href="#v54-audit">Security audit</a><a href="#adm-users">Accounts</a><a href="#adm-act">Activity</a></nav>')
@@ -110,37 +114,8 @@
   function notAdmin(content, me) {
     title('Administration', 'System');
     content.innerHTML = card('', `<div class="empty"><b>Administrator role required.</b><br><span class="small muted">${me && me.user
-      ? `You are signed in as ${esc(me.name || me.user)} with the <b>User</b> role. `
+      ? `You are signed in as ${esc(me.name || me.user)} with the <b>${esc(me.role)}</b> role. `
       : 'Sign in with your local account first.'}</span></div>${me && me.user ? '' : `<p><a class="btn primary" href="${esc(window.__vcLoginUrl('signin'))}">Sign in</a></p>`}`);
-  }
-  // ----- local administrator sign-in (VAPT_AUTH_MODE=local only)
-  function localLoginPage(content, me) {
-    title('Administrator sign-in', 'System');
-    const noAdmins = me && me.hasAdmins === false;
-    content.innerHTML = `<section class="card adm-login">
-      <div class="adm-login-head"><span class="adm-lock" aria-hidden="true"></span><div><h2>Administrator sign-in</h2>
-      <p class="small muted">Administrators can delete assets, manage report groups and responsible persons, and switch features on or off for normal users. Normal use of the console needs no sign-in.</p></div></div>
-      ${noAdmins ? '<div class="banner warn">No administrator account exists yet. On the server, double-click <b>npm run admin</b> in the console folder to create the first one, then sign in here.</div>' : ''}
-      <form id="adm-login" class="adm-login-form" autocomplete="on">
-        <label class="f">User name<input name="username" autocomplete="username" required maxlength="64" autofocus></label>
-        <label class="f">Password<input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
-        <p id="adm-login-msg" class="adm-msg" role="alert"></p>
-        <div class="row"><button type="submit" class="primary" id="adm-login-go">Sign in</button><a class="btn" href="/dashboard">Cancel</a></div>
-      </form></section>`;
-    const f = $('#adm-login');
-    f.addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      const msg = $('#adm-login-msg'), go = $('#adm-login-go');
-      msg.textContent = ''; go.disabled = true; go.textContent = 'Signing in...';
-      try {
-        await api('/api/admin/login', { method: 'POST', body: { username: f.username.value.trim(), password: f.password.value } });
-        const next = new URLSearchParams(location.search).get('next');
-        location.href = next && /^\/[A-Za-z0-9/_?=&.-]*$/.test(next) && !next.startsWith('//') ? next : '/admin';
-      } catch (e) {
-        msg.textContent = e.message; f.password.value = ''; f.password.focus();
-        go.disabled = false; go.textContent = 'Sign in';
-      }
-    });
   }
   // ----- feature access
   async function features() {

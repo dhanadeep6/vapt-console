@@ -27,3 +27,7 @@ Guided terminal setup, loopback Docker Compose and non-overwriting SQLite backup
 ## 0.8.0
 
 Add admin SBOM inventory import and download, normalization and a scoped OpenAPI description.
+
+## 0.9.0
+
+Harden session and request handling, remove obsolete sign-in code and document release validation. Private preview.

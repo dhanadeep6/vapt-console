@@ -44,6 +44,9 @@ function secHeaders(res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Cross-Origin-Opener-Policy','same-origin');
+  res.setHeader('Cross-Origin-Resource-Policy','same-origin');
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
   res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
   res.setHeader('Cache-Control', 'no-store');
 }
@@ -75,19 +78,20 @@ function sendFile(res, { file, dir, type, filename }) {
 function body(req) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', (c) => { size += c.length; if (size > 2e6) { reject(new HttpErr(413, 'Request too large')); req.destroy(); } else chunks.push(c); });
+    req.on('data', (c) => { size += c.length; if (size > 2e6) { chunks.length=0; reject(new HttpErr(413, 'Request too large')); } else chunks.push(c); });
     req.on('end', () => { if (!chunks.length) return resolve({}); try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { reject(new HttpErr(400, 'Invalid JSON')); } });
     req.on('error', reject);
   });
 }
 function authorized(req) {
   const token = settings.load().apiToken;
-  if (!token) return true;
+  if (!token) return false;
   const a = Buffer.from(String(req.headers['x-api-token'] || '')), b = Buffer.from(token);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 // Basic CSRF defence: state-changing API calls must come from this app's own pages.
 function sameOrigin(req) {
+  if (req.headers['sec-fetch-site'] === 'cross-site') return false;
   const o = req.headers.origin;
   if (!o) return true;
 
@@ -598,7 +602,7 @@ function createServer(onAfter) {
 
       const vcAdmin = auth.isAdmin(req);
       if (!auth.OPEN_PATHS.has(pathname) && !vcAdmin && !auth.apiAllowed(req, { tokenSet: !!settings.load().apiToken, tokenOk: () => authorized(req) })) {
-        return send(res, 401, { error: 'API token required - open Settings and enter it' });
+        return send(res, 401, { error: 'Sign in or provide a configured service token' });
       }
 
       if (req.method !== 'GET' && !sameOrigin(req)) {
@@ -648,7 +652,10 @@ function createServer(onAfter) {
       send(res, 404, { error: 'Unknown API endpoint' });
     } catch (e) {
       const code = e.code && Number.isInteger(e.code) ? e.code : 400;
-      if (!res.headersSent) send(res, code, { error: e.message });
+      if (!res.headersSent) {
+        const internal = code>=500 || typeof e.code==='string' || e instanceof TypeError;
+        send(res,internal ? 500 : code,{error:internal ? 'Operation failed. Check the server configuration.' : e.message});
+      }
     }
   });
 }

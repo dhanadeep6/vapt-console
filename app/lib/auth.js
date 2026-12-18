@@ -18,14 +18,18 @@ const err = (code, msg) => Object.assign(new Error(msg), { code });
 
 
 // ---------------------------------------------------------------- local accounts (VAPT_AUTH_MODE=local)
-function read() { return records.readDocument('accounts') || { users: {} }; }
+function read() {
+  const accounts = records.readDocument('accounts') || {users:{}};
+  Object.setPrototypeOf(accounts.users,null);
+  return accounts;
+}
 function write(d) { records.writeDocument('accounts', d); }
-const copy = () => JSON.parse(JSON.stringify(read()));
+const copy = read; // readDocument parses a fresh object on each call.
 const keyOf = (u) => String(u || '').trim().toLowerCase();
 const hashPw = (pw, salt) => crypto.scryptSync(String(pw), Buffer.from(salt, 'hex'), 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }).toString('hex');
 function checkUser(u) {
   const name = String(u || '').trim();
-  if (!USER_RE.test(name)) throw err(400, 'User name: 3-64 letters, digits or . _ @ -');
+  if (!USER_RE.test(name) || Object.hasOwn(Object.prototype,keyOf(name))) throw err(400, 'User name: 3-64 letters, digits or . _ @ -');
   return name;
 }
 function checkPw(pw) {
@@ -54,7 +58,7 @@ function setPassword(u, pw) {
   const p = checkPw(pw);
   const d = copy();
   const x = d.users[keyOf(u)];
-  if (!x) throw err(404, 'No such administrator');
+  if (!Object.hasOwn(d.users,keyOf(u))) throw err(404, 'No such account');
   x.salt = crypto.randomBytes(16).toString('hex');
   x.hash = hashPw(p, x.salt);
   x.updatedAt = new Date().toISOString();
@@ -65,7 +69,7 @@ function setPassword(u, pw) {
 function removeUser(u) {
   const d = copy();
   const x = d.users[keyOf(u)];
-  if (!x) throw err(404, 'No such administrator');
+  if (!Object.hasOwn(d.users,keyOf(u))) throw err(404, 'No such account');
   if ((x.role || 'admin') === 'admin' && Object.values(d.users).filter(y=>(y.role || 'admin') === 'admin').length <= 1) throw err(400, 'The last administrator cannot be removed');
   delete d.users[keyOf(u)];
   write(d);

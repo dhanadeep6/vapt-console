@@ -36,65 +36,6 @@ function compare(assetId, prevScan, findings) {
     newlyExploited: findings.filter((f) => (f.exploited || f.malicious) && !oldExploited.has(key(f))).map(key).slice(0, 200) };
 }
 
-// function scanOne(jobId, asset, manifest, cfg, state, reverify) {
-//   return new Promise((resolve) => {
-//     const startedAt = nowIso();
-//     const full = store.assets.get(asset.id, true);
-//     const stored = reverify ? store.scans.storedInventory(asset.id) : null;
-//     if (reverify && !stored) {
-//       log(jobId, `[${asset.name}] Skipped - no stored inventory yet. Run a normal scan once first.`);
-//       open().prepare('UPDATE jobs SET done = done + 1 WHERE id = ?').run(jobId);
-//       return resolve('skipped');
-//     }
-//     const child = fork(path.join(__dirname, 'worker.js'), [], { stdio: ['ignore', 'ignore', 'pipe', 'ipc'], execArgv: ['--disable-warning=ExperimentalWarning'] });
-//     state.children.add(child);
-//     let result = null;
-//     const timeoutMs = cfg.scan.timeoutMinutes * 60000;
-//     const killer = setTimeout(() => { log(jobId, `[${asset.name}] Timed out after ${cfg.scan.timeoutMinutes} min - stopped.`); child.kill(); }, timeoutMs + 30000);
-//     child.stderr.on('data', (d) => log(jobId, `[${asset.name}] ${String(d).trim()}`));
-//     child.on('message', (m) => {
-//       if (m.type === 'log') log(jobId, `[${asset.name}] ${m.message}`);
-//       if (m.type === 'result') result = m;
-//     });
-//     child.on('exit', () => {
-//       clearTimeout(killer);
-//       state.children.delete(child);
-//       const prev = store.scans.latest(asset.id, true);
-//       const ok = result && result.ok;
-//       const scan = {
-//         id: newId(), assetId: asset.id, jobId, status: ok ? 'ok' : state.cancelled ? 'cancelled' : 'error',
-//         error: ok ? null : (result?.error || (state.cancelled ? 'Cancelled by user' : 'Worker stopped without a result')),
-//         startedAt, finishedAt: nowIso(), durationSec: result?.durationSec ?? Math.round((Date.now() - Date.parse(startedAt)) / 1000),
-//         feedSnapshot: manifest.file, mode: reverify ? 'reverify' : 'scan',
-//         inventoryAt: reverify ? stored.collectedAt : startedAt,
-//       };
-//       if (ok) {
-//         scan.rawInventory = result.raw;
-//         if (reverify) result.notes = [`Re-verified on ${startedAt} using the inventory collected ${stored.collectedAt}. Changes installed on the server since then are not reflected - run a full scan to refresh.`, ...result.notes];
-//         Object.assign(scan, { summary: result.summary, coverage: { ...result.coverage, remediation: result.remediation }, notes: result.notes, inventory: result.inventory, checks: result.checks });
-//         scan.comparison = compare(asset.id, prev, result.findings);
-//         if (scan.comparison) {
-//           scan.comparison.feedChanged = prev.feedSnapshot !== manifest.file;
-//           if (scan.comparison.newlyExploited.length) log(jobId, `[${asset.name}] ALERT: ${scan.comparison.newlyExploited.length} finding(s) are newly known-exploited: ${scan.comparison.newlyExploited.slice(0, 10).join(', ')}`);
-//         }
-//       }
-//       try { store.scans.save(scan, ok ? result.findings : []); } catch (e) { log(jobId, `[${asset.name}] Could not save results: ${e.message}`); }
-//       log(jobId, `[${asset.name}] Finished in ${scan.durationSec}s - ${scan.status}${scan.error ? ': ' + scan.error : ''}${ok && scan.comparison ? ` (${scan.comparison.new} new, ${scan.comparison.noLongerDetected} no longer detected)` : ''}`);
-//       open().prepare('UPDATE jobs SET done = done + 1, heartbeat_at = ? WHERE id = ?').run(nowIso(), jobId);
-//       resolve(scan.status);
-//     });
-//     child.send({ asset: full, snapshotFile: manifest.file, timeoutMs, stored });
-//   });
-// }
-
-
-
-
-
-
-
-
-
 function scanOne(jobId, asset, manifest, cfg, state, reverify) {
   return new Promise((resolve) => {
     const startedAt = nowIso();

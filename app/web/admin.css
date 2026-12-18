@@ -156,3 +156,6 @@ details > summary:focus-visible { outline: 2px solid var(--pri); outline-offset:
 #adm-users,#adm-act,#v54-audit {scroll-margin-top:84px}
 #content section.card>details>summary {cursor:pointer;font-weight:600}
 #audit-slot:empty {display:none}
+
+/* The API independently enforces these write permissions. */
+html[data-role="user"] :is(#upd,#imp,#exp,#sf,#reverify,#rv-all,#swb,#cancel,#jm-send,#import,#asset-form,#scan-all,#scan-sel,#scan) {display:none !important}

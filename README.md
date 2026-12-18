@@ -74,3 +74,9 @@ To restore, stop the service and set VC_DATA_DIR to a fresh directory. Run `npm 
 ## Integrations
 
 See the [OpenAPI description](docs/openapi.json) for the session-based integration endpoints. Administrators can import CycloneDX 1.x and SPDX 2.x JSON under Admin. Each successful import replaces the shared component inventory, up to 2 MB and 5,000 components. Download the existing inventory before replacing it. Imports keep names, groups, versions and package URLs. They do not retain original documents, run scans or send data to an external service. The digest identifies the normalized component list in input order.
+
+## Project information
+
+[Release notes](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contribution guide](CONTRIBUTING.md) · [Release checks](docs/release-checklist.md)
+
+The original preview contained a legacy viewer link with a fixed token. It was removed from the current branch. If an old viewer still uses it, retire that token before connecting the viewer to any system.

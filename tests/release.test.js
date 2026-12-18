@@ -81,6 +81,14 @@ test('local login protects assets, metrics, admin and audit routes',async t=>{
   assert.equal((await upload({})).status,400);
   assert.equal((await (await fetch(inventoryUrl,{headers})).json()).components[0].name,'example');
   assert.equal((await fetch(inventoryUrl)).status,401);
+  const denied=await fetch(base+'/api/admin/security-audit/settings',{
+    method:'PUT',headers:{...headers,Origin:'https://example.invalid'},body:'{}'
+  });
+  assert.equal(denied.status,403);
+  const healthHeaders=(await fetch(base+'/api/health')).headers;
+  assert.equal(healthHeaders.get('cache-control'),'no-store');
+  assert.equal(healthHeaders.get('cross-origin-resource-policy'),'same-origin');
+  assert.throws(()=>auth.addUser('__proto__','Example12345'),/User name/);
   const auditUrl=base+'/api/admin/security-audit';
   const initial=await (await fetch(auditUrl,{headers})).json();
   assert.equal(initial.settings.migration,'');

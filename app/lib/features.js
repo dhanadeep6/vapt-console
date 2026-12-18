@@ -42,7 +42,6 @@ const LIST = [
   { key: 'naming', label: 'Product names (Coverage tab)', desc: '"Use this name" and the Name Finder on an asset\'s Coverage tab.',
     routes: [['POST', /^\/api\/naming\/accept$/]] },
   // VC_SETTINGS_ADMIN_V36: "settings" feature switch removed - Settings is always administrator-only
-  { key: 'fastView', label: 'Fast view button', desc: 'The "Fast view" button in the page header (opens the read-only Go viewer).' },
   // VC_V51: deep scans, security testing and requests
   { key: 'deepScan', label: 'Request full-length scans', desc: 'The "Full-length scan" choice when starting a scan (every folder, EXE/DLL/OCX, URLs, safe web checks). Needs an administrator\'s approval.',
     routes: [['POST', /^\/api\/v50\/scan-requests$/]] },

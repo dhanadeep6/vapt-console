@@ -214,6 +214,19 @@ if (require.main === module) {
   };
   (async () => {
     const [cmd, arg] = process.argv.slice(2);
+    if (cmd === '--setup') {
+      if (hasUsers()) throw Error('Setup already completed. Use npm run admin.');
+      console.log('Record storage: '+records.backend()+'. Feeds stay in SQLite.');
+      const name=checkUser(await ask('First administrator username: '));
+      const answer=(await ask('Import feed bundles manually and keep feeds offline? [Y/n] ')).trim().toLowerCase();
+      if (!['','y','yes','n','no'].includes(answer)) throw Error('Answer yes or no');
+      const manual=!['n','no'].includes(answer);
+      const password=await askPw();
+      require('./settings').save({privacyMode:manual?'airgapped':'online-feeds',feeds:{autoUpdate:!manual}});
+      addUser(name,password);
+      console.log('Setup complete. Start the console and open /login.');
+      return;
+    }
     if (cmd === '--mfa' || cmd === '--remove-mfa') {
       const data = copy();
       const account = data.users[keyOf(arg)];

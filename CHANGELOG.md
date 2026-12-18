@@ -19,3 +19,7 @@ Assign findings, track due dates and reopen expired exceptions in the latest fin
 ## 0.6.0
 
 Dashboard workload counts and board-scoped JSON export for the latest successful scans.
+
+## 0.7.0
+
+Guided terminal setup, loopback Docker Compose and non-overwriting SQLite backup and restore.

@@ -50,3 +50,23 @@ Run `npm test` with loopback permitted. Use synthetic fixtures. Include a regres
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE). Third-party packages and downloaded datasets retain their respective terms.
+
+## Guided setup and Docker
+
+For a new native installation, use `npm run setup` instead of `npm run admin` to choose manual or automatic feed updates and create the first administrator. Configure storage before setup.
+
+For Docker, run these commands from the checkout in an interactive terminal.
+
+```sh
+docker compose build
+docker compose run --rm console npm run setup
+docker compose up -d --wait
+```
+
+Open http://127.0.0.1:8090/login. The published port is loopback only. Set VAPT_PORT to use another host port. The container uses a named volume for /data. Stop it with `docker compose down` and retain the volume. Windows credential storage and Windows host checks require a native Windows installation. A container audit describes the container, not its host.
+
+## Backup and recovery
+
+In SQLite mode use `npm run backup -- /private/path/records.sqlite`. Protect these files as secrets. Back up settings and authenticator.key separately. Feed snapshots, exports and logs are outside the record backup. For SQL Server use native database backup tools.
+
+To restore, stop the service and set VC_DATA_DIR to a fresh directory. Run `npm run restore -- /private/path/records.sqlite`, restore the associated settings and authenticator key, then start the service. Restore checks integrity and refuses to replace existing records. Use only trusted backups. For Docker run these commands with a private backup directory mounted into a one-off container.

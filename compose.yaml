@@ -1,0 +1,18 @@
+services:
+  console:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${VAPT_PORT:-8090}:8090"
+    volumes:
+      - records:/data
+    environment:
+      VAPT_SQL_SERVER: ${VAPT_SQL_SERVER:-}
+      VAPT_SQL_DATABASE: ${VAPT_SQL_DATABASE:-}
+      VAPT_SQL_USER: ${VAPT_SQL_USER:-}
+      VAPT_SQL_PASSWORD: ${VAPT_SQL_PASSWORD:-}
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  records:

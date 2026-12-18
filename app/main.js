@@ -57,7 +57,8 @@ server.on('error', (e) => {
   else console.error(e);
   process.exit(4);
 });
-server.listen(cfg.port, cfg.host, () => {
+const container = process.env.VC_CONTAINER === '1';
+server.listen(container ? 8090 : cfg.port, container ? '0.0.0.0' : cfg.host, () => {
   fs.writeFileSync(path.join(paths.data, 'app.pid'), String(process.pid));
   console.log(`VAPT Console running at http://${cfg.host === '0.0.0.0' ? '127.0.0.1' : cfg.host}:${cfg.port}/dashboard (data: ${paths.data})`);
   scheduler.startTimer();

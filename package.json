@@ -1,6 +1,6 @@
 {
   "name": "vapt-console",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "engines": {
     "node": ">=24"
@@ -8,7 +8,10 @@
   "scripts": {
     "start": "node app/main.js",
     "admin": "node app/lib/auth.js",
-    "test": "node --test tests/*.test.js"
+    "test": "node --test tests/*.test.js",
+    "setup": "node app/lib/auth.js --setup",
+    "backup": "node scripts/records.js backup",
+    "restore": "node scripts/records.js restore"
   },
   "dependencies": {
     "mssql": "^12.8.4"

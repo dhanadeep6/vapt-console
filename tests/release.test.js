@@ -64,6 +64,17 @@ test('local login protects assets, metrics, admin and audit routes',async t=>{
     const r=await fetch(base+p,{headers,redirect:'manual'});
     assert.equal(r.status,200,p+' '+(await r.text()).slice(0,100));
   }
+  for (const role of ['viewer','analyst','auditor']) {
+    auth.addUser(role,'RoleCheck123!',role);
+    const result=await auth.login({},role,'RoleCheck123!');
+    const h={cookie:auth.cookie(result.token,{}).split(';')[0],Origin:base,'Content-Type':'application/json'};
+    assert.equal((await fetch(base+'/api/admin/users',{headers:h})).status,403);
+    assert.equal((await fetch(base+'/api/audit',{headers:h})).status,role==='auditor'?200:403);
+    assert.equal((await fetch(base+'/api/assets',{method:'POST',headers:h,body:'{}'})).status,403);
+    const review=await fetch(base+'/api/reviews',{method:'POST',headers:h,body:'{}'});
+    assert.equal(review.status===403,role!=='analyst');
+  }
+  assert.throws(()=>auth.removeUser('tester'),/last administrator/);
   const auditUrl=base+'/api/admin/security-audit';
   const initial=await (await fetch(auditUrl,{headers})).json();
   assert.equal(initial.settings.migration,'');
@@ -110,4 +121,15 @@ test('the console does not embed legacy viewer token links',()=>{
     const source=fs.readFileSync(path.resolve(__dirname,'../app/web',name),'utf8');
     assert.doesNotMatch(source,/fast-view-btn|[?&]token=/i);
   }
+});
+
+test('authenticator check matches the six-digit time vector and blocks replay',()=>{
+  const totp=require('../app/lib/totp');
+  const seed=Buffer.from('12345678901234567890');
+  assert.equal(totp.base32(Buffer.from('hello')),'NBSWY3DP');
+  assert.equal(totp.code(seed,1),'287082');
+  const account={name:'mfa-test',mfa:totp.enroll(seed,'mfa-test')};
+  assert.equal(totp.verify(account,'',59000),false);
+  assert.equal(totp.verify(account,'287082',59000),true);
+  assert.equal(totp.verify(account,'287082',59000),false);
 });

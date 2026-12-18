@@ -14,7 +14,11 @@ npm start
 
 Open [the console](http://127.0.0.1:8090/login). Sign in with the local administrator you created. There is no default password. Open **Feeds** to update or import a verified bundle before reviewing inventory. Check **Administration → Console health** for snapshot age. A recent snapshot does not guarantee that every source was refreshed. Review coverage warnings before interpreting zero findings.
 
-Use **Administration** for additional local administrators. All interactive accounts have administrator privileges. To reset a password with the console stopped, run `npm run admin -- --reset USERNAME`.
+Use **Administration** for additional local administrators. Existing accounts retain administrator rights. New web accounts default to Viewer (read access). Analysts may also submit reviews. Auditors may also read the activity log at /api/audit. Administrators manage accounts and configuration. API tokens are separate service credentials. To reset a password with the console stopped, run `npm run admin -- --reset USERNAME`.
+
+## Optional two-factor login
+
+Stop the console. Run `npm run admin -- --mfa USERNAME` privately, add the displayed key to an authenticator and confirm a code. Wait for the next code before signing in. Protect and back up data/authenticator.key separately. For offline recovery use `npm run admin -- --remove-mfa USERNAME` on the host.
 
 ## Storage
 

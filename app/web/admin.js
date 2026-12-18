@@ -41,7 +41,7 @@
     if (!box) return;
     if (me && me.user) {
       const admin = me.role === 'admin';
-      box.innerHTML = `<div class="sr-line"><span class="sr-dot${admin ? ' sr-admin' : ''}" aria-hidden="true"></span><span>${admin ? 'Administrator' : 'User'}</span></div>`
+      box.innerHTML = `<div class="sr-line"><span class="sr-dot${admin ? ' sr-admin' : ''}" aria-hidden="true"></span><span>${admin ? 'Administrator' : esc(me.role)}</span></div>`
         + `<div class="sr-name" title="${esc(me.user)}">${esc(me.name || me.user)}</div>${me.name && me.name !== me.user ? `<div class="sr-name sr-id">${esc(me.user)}</div>` : ''}`
         + '<button type="button" class="sr-btn" data-adm-logout>Sign out</button>';
     } else {
@@ -72,7 +72,7 @@
     content.innerHTML = `<div class="adm-hello"><span class="sr-dot sr-admin" aria-hidden="true"></span><span>Signed in as <b>${esc(me.name || me.user)}</b>${me.name && me.name !== me.user ? ` (${esc(me.user)})` : ''} &middot; session ends ${esc(fmt(me.expiresAt))}</span></div>`
       + card('Console health', '<div id="readiness" class="health-grid" aria-live="polite">Checking services…</div><nav class="admin-links"><a href="/feeds">Manage feeds</a><a href="#v54-audit">Security audit</a><a href="#adm-users">Accounts</a><a href="#adm-act">Activity</a></nav>')
       + '<div id="audit-slot"></div>'
-      + card('Local administrators', '<div id="adm-users"><p class="muted">Loading…</p></div>')
+      + card('Local accounts', '<div id="adm-users"><p class="muted">Loading…</p></div>')
       + '<section class="card"><details><summary>Feature permissions for non-administrators</summary><div id="adm-feat"></div></details></section>'
       + card('Recent administrator and sign-in activity', '<div id="adm-act"><p class="muted">Loading&hellip;</p></div>');
     const panel = document.getElementById('readiness');
@@ -162,15 +162,15 @@
     let list;
     try { list = await api('/api/admin/users'); } catch (e) { box.innerHTML = `<p class="tag fail">${esc(e.message)}</p>`; return; }
     const me = await window.__vcMe;
-    box.innerHTML = `<div class="tbl" data-no-enhance><table><thead><tr><th>User</th><th>Created</th><th>Last sign-in</th><th></th></tr></thead><tbody>
-      ${list.map((u) => `<tr><td><b>${esc(u.user)}</b>${me && u.user.toLowerCase() === String(me.user).toLowerCase() ? ' <span class="tag info">you</span>' : ''}</td><td class="small">${esc(fmt(u.createdAt))}</td><td class="small">${esc(fmt(u.lastLoginAt))}</td>
-        <td class="nowrap"><button type="button" data-pw="${esc(u.user)}">Password</button> <button type="button" class="danger" data-del="${esc(u.user)}"${list.length <= 1 ? ' disabled title="The last administrator cannot be removed"' : ''}>Remove</button></td></tr>`).join('')}
+    box.innerHTML = `<div class="tbl" data-no-enhance><table><thead><tr><th>User</th><th>Access</th><th>Created</th><th>Last sign-in</th><th></th></tr></thead><tbody>
+      ${list.map((u) => `<tr><td><b>${esc(u.user)}</b>${me && u.user.toLowerCase() === String(me.user).toLowerCase() ? ' <span class="tag info">you</span>' : ''}</td><td>${esc(u.role)}${u.mfa ? ' · MFA' : ''}</td><td class="small">${esc(fmt(u.createdAt))}</td><td class="small">${esc(fmt(u.lastLoginAt))}</td>
+        <td class="nowrap"><button type="button" data-pw="${esc(u.user)}">Password</button> <button type="button" class="danger" data-del="${esc(u.user)}"${u.role === 'admin' && list.filter(x=>x.role==='admin').length <= 1 ? ' disabled title="The last administrator cannot be removed"' : ''}>Remove</button></td></tr>`).join('')}
       </tbody></table></div>
-      <form id="adm-add" class="adm-form"><h3>Add an administrator</h3>
+      <form id="adm-add" class="adm-form"><h3>Add account</h3><label class="f">Role<select name="accessRole"><option value="viewer">Viewer</option><option value="analyst">Analyst</option><option value="auditor">Auditor</option><option value="admin">Administrator</option></select></label>
         <label class="f">User name<input name="username" required maxlength="64" pattern="[A-Za-z0-9._@\\-]{3,64}" title="3-64 letters, digits or . _ @ -" autocomplete="off"></label>
         <label class="f">Password<input name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password"></label>
         <label class="f">Repeat password<input name="password2" type="password" required minlength="10" maxlength="200" autocomplete="new-password"></label>
-        <div class="adm-form-actions"><span class="small muted">At least 10 characters, letters and digits.</span><button type="submit" class="primary">Add administrator</button></div>
+        <div class="adm-form-actions"><span class="small muted">At least 10 characters, letters and digits.</span><button type="submit" class="primary">Add account</button></div>
       </form>
       <form id="adm-pw" class="adm-form" hidden><h3>New password for <span id="adm-pw-user"></span></h3>
         <label class="f">New password<input name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password"></label>
@@ -181,7 +181,7 @@
     add.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       if (add.password.value !== add.password2.value) { toast('The passwords do not match'); add.password2.focus(); return; }
-      try { const r = await api('/api/admin/users', { method: 'POST', body: { username: add.username.value.trim(), password: add.password.value } }); toast(`Administrator ${r.user} added`); await users(); await activity(); }
+      try { const r = await api('/api/admin/users', { method: 'POST', body: { username: add.username.value.trim(), password: add.password.value, role: add.accessRole.value } }); toast(`Account ${r.user} added`); await users(); await activity(); }
       catch (e) { toast(e.message); }
     });
     pw.addEventListener('submit', async (ev) => {

@@ -419,7 +419,7 @@ route('GET', '/api/reports/export', async (req, res, p, url) => {
 route('GET', '/api/me', (req) => ({ ...auth.whoami(req), features: features.effective(auth.isAdmin(req)), featureList: features.LIST.map(({ key, label, desc, page }) => ({ key, label, desc, page: page || null })) }));
 route('POST', '/api/admin/login', async (req, res) => {
   const b = await body(req);
-  const r = await auth.login(req, b.username, b.password);
+  const r = await auth.login(req, b.username, b.password, b.otp);
   res.setHeader('Set-Cookie', auth.cookie(r.token, req));
   audit('admin.login', r.user);
   return { ok: true, user: r.user };
@@ -434,7 +434,7 @@ route('POST', '/api/auth/login', async (req, res) => {
   const b = await body(req);
   const from = String(req.vcClientIp || (req.socket && req.socket.remoteAddress) || '').replace(/^::ffff:/, '');
   try {
-    const r = await auth.login(req, b.username, b.password);
+    const r = await auth.login(req, b.username, b.password, b.otp);
     res.setHeader('Set-Cookie', auth.cookie(r.token, req));
     audit('auth.login', `${r.user} (${r.role})${r.name && r.name !== r.user ? ` ${r.name}` : ''} from ${from}`);
     return { ok: true, user: r.user, name: r.name, role: r.role };
@@ -460,7 +460,7 @@ route('PUT', '/api/admin/features', async (req) => {
 route('GET', '/api/admin/users', () => auth.listUsers());
 route('POST', '/api/admin/users', async (req) => {
   const b = await body(req);
-  const r = auth.addUser(b.username, b.password);
+  const r = auth.addUser(b.username, b.password, b.role);
   audit('admin.user.add', `${adminName(req)} added ${r.user}`);
   return r;
 });
@@ -572,7 +572,13 @@ function createServer(onAfter) {
         return send(res, 403, { error: 'Cross-origin request blocked' });
       }
 
-      const gate = features.check(req.method, pathname, vcAdmin);
+      const role = auth.session(req)?.role;
+      if (role && !vcAdmin && !auth.OPEN_PATHS.has(pathname) && req.method !== 'GET' &&
+          !(role === 'analyst' && req.method === 'POST' && pathname === '/api/reviews')) {
+        return send(res,403,{error:'Your role cannot make this change'});
+      }
+      const auditRead = role === 'auditor' && req.method === 'GET' && pathname === '/api/audit';
+      const gate = !auditRead && features.check(req.method, pathname, vcAdmin);
       if (gate) return send(res, 403, gate);
 
       // VC_V53_SCOPE: normal users cannot open or change assets of hidden groups

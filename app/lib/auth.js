@@ -37,15 +37,16 @@ function checkPw(pw) {
 }
 function hasUsers() { return Object.keys(read().users).length > 0; }
 function listUsers() {
-  return Object.values(read().users).map((x) => ({ user: x.name, createdAt: x.createdAt || null, updatedAt: x.updatedAt || null, lastLoginAt: x.lastLoginAt || null }))
+  return Object.values(read().users).map((x) => ({ user: x.name, role: x.role || 'admin', mfa: !!x.mfa, createdAt: x.createdAt || null, updatedAt: x.updatedAt || null, lastLoginAt: x.lastLoginAt || null }))
     .sort((a, b) => a.user.localeCompare(b.user));
 }
-function addUser(u, pw) {
+function addUser(u, pw, role='admin') {
+  if (!['admin','viewer','analyst','auditor'].includes(role)) throw err(400,'Unknown role');
   const name = checkUser(u), p = checkPw(pw);
   const d = copy();
   if (d.users[keyOf(name)]) throw err(400, `Administrator "${name}" already exists`);
   const salt = crypto.randomBytes(16).toString('hex');
-  d.users[keyOf(name)] = { name, salt, hash: hashPw(p, salt), createdAt: new Date().toISOString() };
+  d.users[keyOf(name)] = { name, role, salt, hash: hashPw(p, salt), createdAt: new Date().toISOString() };
   write(d);
   return { ok: true, user: name };
 }
@@ -65,7 +66,7 @@ function removeUser(u) {
   const d = copy();
   const x = d.users[keyOf(u)];
   if (!x) throw err(404, 'No such administrator');
-  if (Object.keys(d.users).length <= 1) throw err(400, 'The last administrator cannot be removed');
+  if ((x.role || 'admin') === 'admin' && Object.values(d.users).filter(y=>(y.role || 'admin') === 'admin').length <= 1) throw err(400, 'The last administrator cannot be removed');
   delete d.users[keyOf(u)];
   write(d);
   for (const [t, s] of sessions) if (keyOf(s.user) === keyOf(u)) sessions.delete(t);
@@ -73,11 +74,12 @@ function removeUser(u) {
 }
 /** Constant-time password check (also hashes for unknown names, so timing does not reveal them). */
 function verify(u, pw) {
-  const x = read().users[keyOf(u)];
+  const users = read().users;
+  const x = Object.hasOwn(users,keyOf(u)) && users[keyOf(u)];
   const salt = x ? x.salt : '00112233445566778899aabbccddeeff';
   const got = Buffer.from(hashPw(String(pw ?? '').slice(0, MAX_PW), salt), 'hex');
   const want = Buffer.from(x ? x.hash : '0'.repeat(128), 'hex');
-  return !!x && got.length === want.length && crypto.timingSafeEqual(got, want) ? x.name : null;
+  return !!x && String(pw).length <= MAX_PW && got.length === want.length && crypto.timingSafeEqual(got, want) ? x.name : null;
 }
 
 // ---------------------------------------------------------------- sessions
@@ -126,7 +128,7 @@ function newSession(user, name, role, empid) {
   return token;
 }
 
-async function login(req, u, pw) {
+async function login(req, u, pw, otp) {
   sweep();
   const ip = ipOf(req);
   const f = fails.get(ip);
@@ -136,9 +138,17 @@ async function login(req, u, pw) {
   if (!hasUsers()) throw err(401, 'No administrator account exists yet. Run npm run admin in the console folder on the server to create one.');
   const name = verify(userIn, pw);
   if (!name) { failed(ip, f); throw err(401, 'Wrong user name or password'); }
+  const data = copy();
+  const account = data.users[keyOf(name)];
+  if (!require('./totp').verify(account,otp)) {
+    failed(ip,f);
+    throw err(401,'Enter a valid authenticator code');
+  }
+  account.lastLoginAt = new Date().toISOString();
+  write(data);
   fails.delete(ip);
-  try { const d = copy(); if (d.users[keyOf(name)]) { d.users[keyOf(name)].lastLoginAt = new Date().toISOString(); write(d); } } catch { /* not critical */ }
-  return { token: newSession(name, name, 'admin', null), user: name, name, role: 'admin' };
+  const role = account.role || 'admin';
+  return {token:newSession(name,name,role,null),user:name,name,role};
 }
 function logout(req) {
   const t = tokenOf(req);
@@ -204,6 +214,25 @@ if (require.main === module) {
   };
   (async () => {
     const [cmd, arg] = process.argv.slice(2);
+    if (cmd === '--mfa' || cmd === '--remove-mfa') {
+      const data = copy();
+      const account = data.users[keyOf(arg)];
+      if (!account || !Object.hasOwn(data.users,keyOf(arg))) throw Error('Unknown account');
+      if (cmd === '--mfa') {
+        const totp = require('./totp');
+        const seed = crypto.randomBytes(20);
+        console.log('Add this private setup key to your authenticator (SHA1, 6 digits, 30 seconds):',totp.base32(seed));
+        account.mfa = totp.enroll(seed,account.name);
+        delete account.lastStep;
+        if (!totp.verify(account,await ask('Confirmation code: ',true))) throw Error('Invalid code. No changes saved.');
+      } else {
+        delete account.mfa;
+        delete account.lastStep;
+      }
+      write(data);
+      records.audit('account.mfa',cmd+' '+account.name);
+      return;
+    }
     if (cmd === '--list') {
       const l = listUsers();
       console.log(l.length ? l.map((x) => `  ${x.user}  (created ${x.createdAt || '-'}, last sign-in ${x.lastLoginAt || 'never'})`).join('\n') : 'No local administrators.');

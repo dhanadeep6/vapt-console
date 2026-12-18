@@ -60,11 +60,11 @@ const next = (() => {
     msg.textContent = '';
     const u = user.value.trim().replace(/^.*\\/, '');
     if (!u) { msg.textContent = 'Enter your username.'; user.focus(); return; }
-    if (!/^[A-Za-z0-9._-]{1,64}$/.test(u)) { msg.textContent = 'Use your user id only, e.g. cit01234.'; user.focus(); return; }
+    if (!/^[A-Za-z0-9._@-]{1,64}$/.test(u)) { msg.textContent = 'Enter your local username.'; user.focus(); return; }
     if (!pass.value) { msg.textContent = 'Enter your password.'; pass.focus(); return; }
     go.disabled = true; go.textContent = 'Signing in...';
     try {
-      const r = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: json, body: JSON.stringify({ username: u, password: pass.value }) });
+      const r = await fetch(endpoint, { method: 'POST', credentials: 'same-origin', headers: json, body: JSON.stringify({ username: u, password: pass.value, otp: $('otp').value }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(failText(r, j));
       go.textContent = 'Signed in';

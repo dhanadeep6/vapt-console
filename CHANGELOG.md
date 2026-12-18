@@ -7,3 +7,7 @@ Versioned transactional migrations, record indexes and database initialization c
 ## 0.3.0
 
 Local account roles, default viewer access and optional encrypted authenticator enrollment with replay protection.
+
+## 0.4.0
+
+Preserve duplicate evidence, validate CVSS metrics, and explain priority decisions separately from severity.

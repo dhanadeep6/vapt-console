@@ -10,10 +10,13 @@ function dedupe(list) {
   const map = new Map();
   const rank = { High: 3, Medium: 2, Low: 1 };
   for (const f of list) {
-    const k = `${f.cve}|${f.component}`.toLowerCase();
+    const k = JSON.stringify([f.cve, f.component].map(value => String(value).trim().toLowerCase()));
     const old = map.get(k);
     if (!old) { map.set(k, f); continue; }
-    if (rank[f.confidence] > rank[old.confidence]) map.set(k, { ...f, references: [...new Set([...old.references, ...f.references])] });
+    const preferred = (rank[f.confidence] || 0) > (rank[old.confidence] || 0) ? f : old;
+    const references = [...new Set([...(old.references || []), ...(f.references || [])])];
+    const sources = [...new Set([...(old.sources || []),old.detectedBy,f.detectedBy].filter(Boolean))];
+    map.set(k, { ...preferred, references, sources, malicious: !!(f.malicious || old.malicious) });
   }
   return [...map.values()];
 }

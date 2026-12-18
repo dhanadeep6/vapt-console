@@ -496,7 +496,7 @@ function findingDetail(f, states, onSaved) {
     <p>${e(f.title || '')}</p>${f.description && f.description !== f.title ? `<p class="small muted">${e(f.description)}</p>` : ''}
     <dl class="kv"><dt>Asset</dt><dd>${e(f.assetName || '')}</dd><dt>Component</dt><dd>${e(f.component)} <span class="mono">${e(f.installedVersion)}</span></dd>
     <dt>Recommended action</dt><dd><b>${e(f.fixAction || '')}</b></dd><dt>Fixed in</dt><dd class="mono">${e(f.fixedVersion || '—')} ${e(f.kb || '')}</dd>
-    <dt>How it was detected</dt><dd>${e(f.basis)}</dd><dt>Priority</dt><dd>${e(f.priority)}</dd>
+    <dt>How it was detected</dt><dd>${e(f.basis)}</dd><dt>Priority</dt><dd>${e(f.priority)} ${e(f.priorityReason || "")}</dd>
     <dt>Score</dt><dd>${e(f.cvss ?? 'n/a')} ${f.scoreSource ? `<span class="small muted">(${e(f.scoreSource)})</span>` : ''}${(f.allScores || []).length > 1 ? `<div class="small muted">Other scores: ${f.allScores.map((s) => `${e(s.score)} by ${e(s.source)} (v${e(s.version)})`).join('; ')}</div>` : ''}</dd>
     <dt>Sources</dt><dd>${(f.sources || []).map((s) => `<span class="tag">${e(s)}</span>`).join('')}${f.evidence ? `<div class="small muted">${e(f.evidence)}</div>` : ''}</dd>
     <dt>NVD status</dt><dd>${e(f.nvdStatus)}</dd>

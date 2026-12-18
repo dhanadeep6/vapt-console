@@ -6,20 +6,24 @@ const NIST = 'nvd@nist.gov';
 
 function pickScore(list) {
   if (!list || !list.length) return null;
-  const pref = ['3.1', '4.0', '3.0', '2.0'];
-  const sorted = [...list].sort((a, b) => pref.indexOf(a.version) - pref.indexOf(b.version));
+  const pref = ['4.0','3.1','3.0','2.0'];
+  const sorted = list.filter(m => m && pref.includes(m.version) && Number.isFinite(m.score) && m.score >= 0 && m.score <= 10)
+    .sort((a,b)=>pref.indexOf(a.version)-pref.indexOf(b.version));
+  if (!sorted.length) return null;
   return sorted.find((m) => m.source === NIST) || sorted.find((m) => m.type === 'Primary') || sorted[0];
 }
 
-function priority(f) {
-  if (f.confidence === 'Low') return 'P5 - Verify applicability';
-  if (f.malicious) return 'P1 - Malicious package';
-  if (f.exploited) return 'P1 - Known exploited';
-  if (f.vendorUnfixed) return 'P4 - No vendor fix yet'; // VC_V14_LINUX
-  if (f.severity === 'Critical' || (f.epss && f.epss.score >= 0.1)) return 'P2 - Critical';
-  if (f.severity === 'High') return 'P3 - High';
-  return 'P4 - Planned';
+function explain(f) {
+  if (f.confidence === 'Low') return ['P5 - Verify applicability','Weak inventory evidence requires manual confirmation.'];
+  if (f.malicious) return ['P1 - Malicious package','The advisory identifies a malicious package.'];
+  if (f.exploited) return ['P1 - Known exploited','The vulnerability is listed as exploited.'];
+  if (f.vendorUnfixed) return ['P4 - No vendor fix yet','Track vendor updates and document mitigations.'];
+  if (f.severity === 'Critical') return ['P2 - Critical','The severity rating is critical.'];
+  if (f.epss?.score >= 0.1 && f.epss.score <= 1) return ['P2 - Elevated likelihood','EPSS reaches the 10% priority threshold.'];
+  if (f.severity === 'High') return ['P3 - High','The severity rating is high.'];
+  return ['P4 - Planned','No higher priority rule matched.'];
 }
+function priority(f) { return explain(f)[0]; }
 function enrich(db, findings) {
   const qCve = db.prepare('SELECT * FROM cves WHERE id = ?');
   const qKev = db.prepare('SELECT body FROM kev WHERE id = ?');
@@ -63,7 +67,7 @@ function enrich(db, findings) {
     if (f.malicious) e.severity = 'Critical';
     else if (distro !== 'Unknown') { e.severity = distro; e.severitySource = `Distribution priority "${vendorLabel}"`; }
     else { e.severity = severityOf(score, vendorLabel || best?.severity); e.severitySource = score != null ? scoreSource : vendorLabel ? 'Vendor label' : null; }
-    e.priority = priority(e);
+    [e.priority,e.priorityReason] = explain(e);
     out.push(e);
   }
   out.sort((a, b) => (a.priority.localeCompare(b.priority)) || (SEV_RANK[b.severity] - SEV_RANK[a.severity]) || ((b.cvss || 0) - (a.cvss || 0)));
